@@ -133,7 +133,8 @@ export const AdminNewsPanel: React.FC<AdminNewsPanelProps> = ({
         },
         body: JSON.stringify({url: formSourceUrl.trim() || 'https://www.instagram.com/pariwisatahsu/'}),
       });
-      const data = (await res.json().catch(() => ({}))) as {
+      const rawText = await res.text();
+      let data: {
         error?: string;
         message?: string;
         sourceUrl?: string;
@@ -156,9 +157,26 @@ export const AdminNewsPanel: React.FC<AdminNewsPanelProps> = ({
           eventDate?: string;
           imageUrl?: string;
         };
-      };
+      } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        data = {};
+      }
+
       if (!res.ok) {
-        setFormError(data.error ?? 'Tautan Instagram tidak valid.');
+        if (data.error) {
+          setFormError(data.error);
+        } else if (res.status === 404) {
+          setFormError(
+            'Endpoint server /api/events/import-instagram belum aktif di hosting ini. Pastikan folder api/ ikut ter-deploy.'
+          );
+        } else {
+          setFormError(
+            `Gagal menarik data Instagram (HTTP ${res.status}). Silakan gunakan tombol "Tempel Teks Caption IG" di bawah.`
+          );
+          setShowCaptionHelper(true);
+        }
         return;
       }
       if (data.sourceUrl) setFormSourceUrl(data.sourceUrl);

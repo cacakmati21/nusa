@@ -3,6 +3,7 @@ import {
   Check,
   Compass,
   Dumbbell,
+  ExternalLink,
   LocateFixed,
   MapPin,
   MessageSquare,
@@ -24,6 +25,7 @@ import {
 import {AdminNewsPanel} from './AdminNewsPanel';
 import {AdminReviewsPanel} from './AdminReviewsPanel';
 import {LeafletMapView} from './LeafletMapView';
+import {GoogleMapSdkView, buildGoogleMapsSearchUrl} from './GoogleMapView';
 
 interface AdminPlacesModalProps {
   isOpen: boolean;
@@ -35,6 +37,7 @@ interface AdminPlacesModalProps {
   onClearInitialEventToEdit?: () => void;
   onClose: () => void;
   customPlaces: CachedPlace[];
+  mapsApiAvailable?: boolean;
   onPlacesChanged: () => Promise<void>;
   onSelectOnMap: (place: CachedPlace) => void;
   events: PeriodicEvent[];
@@ -90,6 +93,7 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
   onClearInitialEventToEdit,
   onClose,
   customPlaces,
+  mapsApiAvailable = false,
   onPlacesChanged,
   onSelectOnMap,
   events,
@@ -683,34 +687,59 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
                   </div>
                 </div>
 
-                {/* Interactive OpenStreetMap Coordinate Picker */}
+                {/* Interactive Map Coordinate Picker */}
                 <div className="rounded-xl border border-neutral-200 bg-white p-3.5 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-semibold text-neutral-800">
                       Titik Koordinat Peta (Klik di peta atau isi manual)
                     </p>
-                    <button
-                      type="button"
-                      onClick={handleUseMyGps}
-                      className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
-                    >
-                      <LocateFixed className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-                      Gunakan GPS Saya
-                    </button>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <a
+                        href={buildGoogleMapsSearchUrl(parsedCoord)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-100"
+                      >
+                        <ExternalLink className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                        Cek Google Maps
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleUseMyGps}
+                        className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
+                      >
+                        <LocateFixed className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                        Gunakan GPS Saya
+                      </button>
+                    </div>
                   </div>
 
                   <div className="h-44 w-full overflow-hidden rounded-lg border border-neutral-200">
-                    <LeafletMapView
-                      compact
-                      center={parsedCoord}
-                      zoom={14}
-                      pickerMarker={parsedCoord}
-                      pickerColor={category === 'olahraga' ? '#2563EB' : '#059669'}
-                      onMapClick={(pt) => {
-                        setLatStr(pt.lat.toFixed(6));
-                        setLngStr(pt.lng.toFixed(6));
-                      }}
-                    />
+                    {mapsApiAvailable ? (
+                      <GoogleMapSdkView
+                        compact
+                        center={parsedCoord}
+                        zoom={14}
+                        pickerMarker={parsedCoord}
+                        pickerColor={category === 'olahraga' ? '#2563EB' : '#059669'}
+                        onMapClick={(pt) => {
+                          setLatStr(pt.lat.toFixed(6));
+                          setLngStr(pt.lng.toFixed(6));
+                        }}
+                      />
+                    ) : (
+                      <LeafletMapView
+                        compact
+                        center={parsedCoord}
+                        zoom={14}
+                        pickerMarker={parsedCoord}
+                        pickerColor={category === 'olahraga' ? '#2563EB' : '#059669'}
+                        onMapClick={(pt) => {
+                          setLatStr(pt.lat.toFixed(6));
+                          setLngStr(pt.lng.toFixed(6));
+                        }}
+                      />
+                    )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">

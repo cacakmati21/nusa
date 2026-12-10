@@ -35,10 +35,17 @@ import {
 } from '../lib/geo';
 import {sanitizeCustomPlaceId} from '../lib/customPlacesService';
 import {LeafletMapView} from './LeafletMapView';
+import {
+  GoogleMapEmbedView,
+  GoogleMapSdkView,
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsSearchUrl,
+} from './GoogleMapView';
 
 interface ExploreMapWorkspaceProps {
   mode: 'wisata' | 'olahraga';
   customPlaces?: CachedPlace[];
+  mapsApiAvailable?: boolean;
   onOpenAdmin?: () => void;
   onEditPlace?: (place: CachedPlace) => void;
   focusedPlace?: CachedPlace | null;
@@ -102,6 +109,7 @@ function formatBusinessStatusLabel(status?: string | null): string | null {
 export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   mode,
   customPlaces = [],
+  mapsApiAvailable = false,
   onOpenAdmin,
   onEditPlace,
   focusedPlace = null,
@@ -114,6 +122,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   const [showVillageDirectory, setShowVillageDirectory] = useState<boolean>(false);
   const [activeFilterId, setActiveFilterId] = useState<string>(filterOptions[0].id);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [mapViewMode, setMapViewMode] = useState<'google' | 'multi-pin'>('google');
 
   const [osmPlaces, setOsmPlaces] = useState<CachedPlace[]>([]);
   const [selectedPlace, setSelectedPlace] = useState<CachedPlace | null>(null);
@@ -591,8 +600,8 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
           <div>
             <p className="text-xs font-semibold text-emerald-800">
               {mode === 'wisata'
-                ? 'Kabupaten Hulu Sungai Utara · Peta OpenStreetMap Gratis'
-                : 'Kabupaten Hulu Sungai Utara · Sarana & Prasarana Olahraga Publik'}
+                ? 'Kabupaten Hulu Sungai Utara · Terhubung ke Google Maps'
+                : 'Kabupaten Hulu Sungai Utara · Sarana Olahraga Publik · Google Maps'}
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
               {mode === 'wisata'
@@ -601,8 +610,8 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
             </h2>
             <p className="mt-1 text-sm text-slate-600 max-w-2xl">
               {mode === 'wisata'
-                ? 'Jelajahi wisata di Amuntai hingga kawasan rawa Danau Panggang dan Paminggir, lihat ulasan pengunjung, serta hitung rute perjalanan.'
-                : 'Temukan lapangan olahraga, GOR, stadion, dan pusat kebugaran terdekat di kecamatan wilayah Kabupaten Hulu Sungai Utara.'}
+                ? 'Jelajahi wisata di Amuntai hingga kawasan rawa Danau Panggang dan Paminggir langsung di Google Maps, lihat ulasan, serta hitung rute perjalanan.'
+                : 'Temukan lapangan olahraga, GOR, stadion, dan pusat kebugaran terdekat di Hulu Sungai Utara dengan tampilan peta terhubung ke Google Maps.'}
             </p>
           </div>
 
@@ -893,21 +902,109 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
           </div>
         </div>
 
-        {/* Right: Interactive OpenStreetMap + Destination Profile + Navigation HUD */}
+        {/* Right: Connected Google Maps + Destination Profile + Navigation HUD */}
         <div className="lg:col-span-8 space-y-5">
           <div className="rounded-xl border border-stone-200 bg-white overflow-hidden">
+            {/* Map Connection Strip & Mode Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-stone-50/80 px-4 py-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <MapPin className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                <span className="text-xs font-semibold text-slate-900 truncate">
+                  {selectedPlace
+                    ? `Google Maps · ${selectedPlace.name}`
+                    : `Google Maps · Kec. ${activeHub.shortName}`}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {!mapsApiAvailable && (
+                  <div className="flex items-center gap-1 rounded-lg bg-stone-200/70 p-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setMapViewMode('google')}
+                      className={`rounded-md px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
+                        mapViewMode === 'google'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Google Maps
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMapViewMode('multi-pin')}
+                      className={`rounded-md px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
+                        mapViewMode === 'multi-pin'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Peta Semua Pin
+                    </button>
+                  </div>
+                )}
+
+                <a
+                  href={
+                    activeRoute
+                      ? buildGoogleMapsDirectionsUrl(
+                          activeRoute.destination,
+                          activeRoute.origin,
+                          activeRoute.travelMode
+                        )
+                      : selectedPlace
+                        ? buildGoogleMapsSearchUrl(selectedPlace.location, selectedPlace.name)
+                        : buildGoogleMapsSearchUrl(mapCenter)
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-stone-100 whitespace-nowrap shrink-0"
+                >
+                  <span>Buka Google Maps</span>
+                  <ExternalLink className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
             <div className="h-[440px] lg:h-[520px] w-full relative">
-              <LeafletMapView
-                center={mapCenter}
-                zoom={mapZoom}
-                places={displayedPlaces}
-                selectedPlace={selectedPlace}
-                mode={mode}
-                userPosition={simulatedPosition ?? userPosition}
-                routePath={activeRoute?.path ?? null}
-                onSelectPlace={(pl) => void handleSelectPlace(pl)}
-                onRoutePlace={(pl) => void handleComputeRoute(pl)}
-              />
+              {mapsApiAvailable ? (
+                <GoogleMapSdkView
+                  center={mapCenter}
+                  zoom={mapZoom}
+                  places={displayedPlaces}
+                  selectedPlace={selectedPlace}
+                  mode={mode}
+                  userPosition={simulatedPosition ?? userPosition}
+                  routeOrigin={activeRoute?.origin ?? currentCenter}
+                  routeDestination={activeRoute?.destination ?? selectedPlace?.location ?? null}
+                  routePath={activeRoute?.path ?? null}
+                  travelMode={travelMode}
+                  onSelectPlace={(pl) => void handleSelectPlace(pl)}
+                  onRoutePlace={(pl) => void handleComputeRoute(pl)}
+                />
+              ) : mapViewMode === 'google' ? (
+                <GoogleMapEmbedView
+                  center={mapCenter}
+                  zoom={mapZoom}
+                  selectedPlace={selectedPlace}
+                  routeOrigin={activeRoute?.origin ?? currentCenter}
+                  routeDestination={activeRoute?.destination ?? selectedPlace?.location ?? null}
+                  travelMode={travelMode}
+                  showDirectionsInEmbed={Boolean(activeRoute)}
+                />
+              ) : (
+                <LeafletMapView
+                  center={mapCenter}
+                  zoom={mapZoom}
+                  places={displayedPlaces}
+                  selectedPlace={selectedPlace}
+                  mode={mode}
+                  userPosition={simulatedPosition ?? userPosition}
+                  routePath={activeRoute?.path ?? null}
+                  onSelectPlace={(pl) => void handleSelectPlace(pl)}
+                  onRoutePlace={(pl) => void handleComputeRoute(pl)}
+                />
+              )}
             </div>
           </div>
 
@@ -963,7 +1060,15 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                 const activePhoto = gallery[Math.min(activePhotoIndex, Math.max(0, gallery.length - 1))];
                 const statusText = formatBusinessStatusLabel(selectedPlace.businessStatus);
                 const websiteSafe = safeExternalUrl(selectedPlace.websiteUri);
-                const osmLink = `https://www.openstreetmap.org/?mlat=${selectedPlace.location.lat.toFixed(5)}&mlon=${selectedPlace.location.lng.toFixed(5)}#map=16/${selectedPlace.location.lat.toFixed(5)}/${selectedPlace.location.lng.toFixed(5)}`;
+                const googleMapsPlaceLink = buildGoogleMapsSearchUrl(
+                  selectedPlace.location,
+                  selectedPlace.name
+                );
+                const googleMapsRouteLink = buildGoogleMapsDirectionsUrl(
+                  selectedPlace.location,
+                  currentCenter,
+                  travelMode
+                );
                 const distToPlace = haversineDistanceMeters(currentCenter, selectedPlace.location);
 
                 return (
@@ -1076,12 +1181,22 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                             </button>
 
                             <a
-                              href={osmLink}
+                              href={googleMapsPlaceLink}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 whitespace-nowrap shrink-0"
                             >
-                              OpenStreetMap
+                              Buka Google Maps
+                              <ExternalLink className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                            </a>
+
+                            <a
+                              href={googleMapsRouteLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 whitespace-nowrap shrink-0"
+                            >
+                              Rute Google Maps
                               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
 
@@ -1294,7 +1409,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-neutral-200 pb-4">
                 <div>
                   <p className="text-xs font-semibold text-emerald-800">
-                    Navigasi Rute Gratis · OpenStreetMap &amp; OSRM
+                    Navigasi Rute · Terhubung ke Google Maps
                   </p>
                   <h3 className="mt-0.5 font-display text-base font-bold text-neutral-950">
                     {selectedPlace?.name ?? activeRoute?.destinationName}
@@ -1337,6 +1452,22 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                   </button>
                 )}
 
+                {(selectedPlace || activeRoute) && (
+                  <a
+                    href={buildGoogleMapsDirectionsUrl(
+                      activeRoute?.destination ?? selectedPlace!.location,
+                      activeRoute?.origin ?? currentCenter,
+                      activeRoute?.travelMode ?? travelMode
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 whitespace-nowrap shrink-0"
+                  >
+                    Navigasi di Google Maps
+                    <ExternalLink className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                  </a>
+                )}
+
                 {activeRoute && activeRoute.path.length > 1 && (
                   <button
                     type="button"
@@ -1344,6 +1475,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                       if (navSimRunning) {
                         setNavSimRunning(false);
                       } else {
+                        if (!mapsApiAvailable) setMapViewMode('multi-pin');
                         if (navSimIndex >= activeRoute.path.length - 1) setNavSimIndex(0);
                         setNavSimRunning(true);
                       }
