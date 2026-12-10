@@ -14,8 +14,11 @@ const IS_SERVERLESS = Boolean(
     process.env.NOW_REGION
 );
 
+const PROJECT_DATA_DIR = path.resolve(process.cwd(), '.data');
+const PROJECT_MEDIA_DIR = path.join(PROJECT_DATA_DIR, 'media');
+
 function resolveWritableDataDir(): string {
-  const projectDataDir = path.resolve(process.cwd(), '.data');
+  const projectDataDir = PROJECT_DATA_DIR;
   if (!IS_SERVERLESS) {
     try {
       if (!fs.existsSync(projectDataDir)) {
@@ -28,7 +31,7 @@ function resolveWritableDataDir(): string {
     }
   }
 
-  const tmpDir = path.join(os.tmpdir(), 'jelajahnusa-data');
+  const tmpDir = path.join(os.tmpdir(), 'jelajah-hsu-data');
   if (!fs.existsSync(tmpDir)) {
     fs.mkdirSync(tmpDir, {recursive: true});
   }
@@ -108,114 +111,175 @@ export interface StoredPlaceRecord {
 
 const INITIAL_EVENTS: PeriodicEvent[] = [
   {
-    id: 'evt-nadi-fest-hsu',
-    title: 'Nagara Dipa Festival (NADI FEST) 2026: Miracle of Badudus di Candi Agung',
+    id: 'evt-1796269070886-5sfn',
+    title: 'Pemerintah Kabupaten Hulu Sungai Utara mengucapkan Selamat Hari Jadi ke-76 Kabupaten Hulu Sungai Selatan',
     summary:
-      'Festival budaya dan pariwisata unggulan Kabupaten Hulu Sungai Utara yang mengangkat tradisi Badudus, tari kreasi daerah, dan seni tradisional di Candi Agung Amuntai.',
+      'Pemerintah Kabupaten Hulu Sungai Utara mengucapkan Selamat Hari Jadi ke-76 Kabupaten Hulu Sungai Selatan dengan tema "Semangat Bersama Membangun Hulu Sungai Selatan".',
     content:
-      'Dinas Pemuda, Olahraga, dan Pariwisata (Disporapar) Hulu Sungai Utara kembali menggelar Nagara Dipa Festival (NADI FEST) di kawasan Wisata Budaya Candi Agung, Amuntai Tengah. Acara tahunan ini melestarikan ritual sakral masyarakat Banjar yaitu tradisi Badudus, pementasan tari kreasi Jamas, seni bela diri tradisional Tatak Salah, serta penampilan lintas komunitas budaya se-Kalimantan Selatan.',
-    category: 'Wisata',
-    frequency: 'Tahunan',
-    eventDate: '2026-11-24',
-    locationLabel: 'Wisata Budaya Candi Agung, Amuntai Tengah',
-    participantsCount: 1850,
-    organizer: 'Disporapar HSU (@pariwisatahsu)',
-    imageUrl: '/src/assets/images/event_festival_budaya_1796264324463.jpg',
-    highlights: [
-      'Prosesi tradisi budaya Badudus dan tari kreasi daerah di Candi Agung',
-      'Panggung seni bela diri tradisional dan musik panting Banjar',
-      'Bazar UMKM kuliner serta kerajinan anyaman purun khas HSU',
-    ],
-    sourceUrl: 'https://www.instagram.com/pariwisatahsu/',
-    sourceLabel: 'Instagram @pariwisatahsu',
-  },
-  {
-    id: 'evt-lari-karias-hsu',
-    title: 'Lari Sehat, Senam Kebugaran & Pembinaan Atlet Lapangan Stadion Karias',
-    summary:
-      'Kegiatan olahraga publik mingguan warga dan pelajar HSU di kawasan Stadion Karias dan Lapangan Pahlawan Amuntai Tengah.',
-    content:
-      'Setiap akhir pekan, warga Kecamatan Amuntai Tengah, Amuntai Selatan, dan Amuntai Utara memanfaatkan lintasan Stadion Karias serta Lapangan Pahlawan untuk senam pagi dan lari sehat bersama. Disporapar HSU juga memantau kesiapan sarana lapangan publik dan pembinaan atlet pelajar daerah agar fasilitas olahraga tetap aman dan nyaman diakses masyarakat.',
-    category: 'Olahraga Publik',
-    frequency: 'Mingguan',
-    eventDate: '2026-11-29',
-    locationLabel: 'Stadion Karias & Lapangan Pahlawan, Amuntai',
-    participantsCount: 540,
-    organizer: 'Disporapar & KONI Kab. HSU (@pariwisatahsu)',
-    imageUrl: '/src/assets/images/event_lari_pagi_1796264323485.jpg',
-    highlights: [
-      'Aktivitas jogging dan senam kebugaran terbuka gratis bagi warga HSU',
-      'Pemeriksaan kondisi lintasan, ring basket, dan penerangan lapangan',
-      'Koordinasi jadwal latihan klub olahraga warga antar kecamatan',
-    ],
-    sourceUrl: 'https://www.instagram.com/pariwisatahsu/',
-    sourceLabel: 'Instagram @pariwisatahsu',
-  },
-  {
-    id: 'evt-fresh-harmony-hsu',
-    title: 'Pagelaran Seni "Fresh On Harmony Menuju HSU Bangkit" di Lapangan Pahlawan',
-    summary:
-      'Panggung seni kolaboratif pemuda, musik panting, dan ekonomi kreatif yang digelar rutin untuk menghidupkan ruang publik Kota Amuntai.',
-    content:
-      'Disporapar Kabupaten Hulu Sungai Utara menghadirkan pagelaran seni dan musik daerah di Lapangan Pahlawan Amuntai sebagai ruang ekspresi generasi muda dan pelaku ekonomi kreatif. Selain pertunjukan seni, kegiatan ini mempromosikan titik-titik wisata alam dan sejarah HSU seperti Siring Kota Amuntai, Danau Biru Tabur, dan ekowisata rawa.',
+      'Pemerintah Kabupaten Hulu Sungai Utara mengucapkan Selamat Hari Jadi ke-76 Kabupaten Hulu Sungai Selatan.\n\nDengan mengusung tema "Semangat Bersama Membangun Hulu Sungai Selatan", semoga dengan semangat hari jadi ini Hulu Sungai Selatan semakin memperkuat kebersamaan, persatuan, dan semangat gotong royong dalam mewujudkan Kabupaten Hulu Sungai Selatan yang semakin maju, sejahtera, dan berdaya saing.\n\n#HariJadiHSS76 #HuluSungaiSelatan #HSUBangkit',
     category: 'Komunitas',
     frequency: 'Bulanan',
-    eventDate: '2026-07-19',
-    locationLabel: 'Lapangan Pahlawan, Amuntai Tengah',
-    participantsCount: 920,
-    organizer: 'Disporapar HSU (@pariwisatahsu)',
+    eventDate: '2026-12-01',
+    locationLabel: 'Kab. Hulu Sungai Utara',
+    participantsCount: 0,
+    organizer: 'BAGIAN PROTOKOL & KOMUNIKASI PIMPINAN SETDA HSU (@prokopimhsu)',
     imageUrl: '/src/assets/images/event_desa_wisata_1796264325324.jpg',
-    highlights: [
-      'Kolaborasi musisi lokal, sanggar tari, dan komunitas kreatif HSU',
-      'Promosi paket rute wisata budaya dan kuliner tepian Sungai Negara',
-      'Penguatan edukasi wisata ramah lingkungan di kawasan Siring Amuntai',
-    ],
-    sourceUrl: 'https://www.instagram.com/pariwisatahsu/',
-    sourceLabel: 'Instagram @pariwisatahsu',
+    highlights: ['Dokumentasi kegiatan dari rujukan berita resmi daerah'],
+    sourceUrl: 'https://www.instagram.com/prokopimhsu/p/Dgbe423TXOl/',
+    sourceLabel: 'Instagram @prokopimhsu',
+    displayMode: 'media-and-text',
   },
   {
-    id: 'evt-bike-fest-hsu',
-    title: 'HSU Bangkit Bike Fest 2026: Sport Tourism Jelajah Rute Pedesaan Amuntai',
+    id: 'evt-pariwisatahsu-Df1eYhlJmus',
+    title: 'Focus Group Discussion (FGD) Fasilitasi Pendirian LSP P1 dan P3 di Bidang Pariwisata Tahun 2026',
     summary:
-      'Lebih dari 2.200 peserta wisata sepeda mengikuti rute sport tourism melintasi ikon wisata dan sarana publik di Kabupaten Hulu Sungai Utara.',
+      'Dinas Pariwisata (Dispar) Provinsi Kalsel memfasilitasi pendirian Lembaga Sertifikasi Profesi (LSP) P1 dan P3 untuk memperluas akses sertifikasi kompetensi tenaga kerja pariwisata.',
     content:
-      'Mengambil titik start di Halaman Kantor Bupati HSU, agenda sport tourism ini menggabungkan olahraga bersepeda santai dengan pengenalan destinasi lokal dari pusat kota Amuntai menuju wilayah pedesaan sekitar. Kegiatan juga melibatkan stan UMKM lokal dan tim medis siaga di sepanjang lintasan.',
-    category: 'Olahraga Publik',
-    frequency: 'Tahunan',
-    eventDate: '2026-05-17',
-    locationLabel: 'Halaman Kantor Bupati HSU, Amuntai',
-    participantsCount: 2200,
-    organizer: 'Pemkab & Disporapar HSU (@pariwisatahsu)',
-    imageUrl: '/src/assets/images/event_turnamen_gor_1796264324854.jpg',
+      '16 November 2026, Fave Hotel Banjarmasin — Dinas Pariwisata (Dispar) Provinsi Kalimantan Selatan (Kalsel) terus berupaya meningkatkan kualitas sumber daya manusia (SDM) sektor pariwisata dan ekonomi kreatif melalui fasilitasi pendirian Lembaga Sertifikasi Profesi (LSP) Pihak Pertama (P1) dan Pihak Ketiga (P3). Upaya tersebut dilakukan untuk memperluas akses sertifikasi kompetensi bagi tenaga kerja pariwisata sekaligus mendorong lahirnya SDM yang profesional dan berdaya saing di Banua.',
+    category: 'Wisata',
+    frequency: 'Bulanan',
+    eventDate: '2026-11-16',
+    locationLabel: 'Fave Hotel Banjarmasin',
+    participantsCount: 60,
+    organizer: 'Bidang Pariwisata Kab. HSU (@pariwisatahsu)',
+    imageUrl: '/api/media/c50036bdc4bdfcbc.jpg',
     highlights: [
-      '2.200 lebih penggowes dari HSU, Kalsel, dan Kalimantan Tengah berpartisipasi',
-      'Pengenalan rute wisata desa dan lintasan olahraga terbuka di Amuntai',
-      'Pos istirahat dan titik koordinat panduan rute terbuka untuk peserta',
+      'Fasilitasi pendirian Lembaga Sertifikasi Profesi (LSP) P1 dan P3 sektor pariwisata',
+      'Perluasan akses sertifikasi kompetensi tenaga kerja pariwisata dan ekonomi kreatif di Kalimantan Selatan',
     ],
-    sourceUrl: 'https://www.instagram.com/pariwisatahsu/',
+    sourceUrl: 'https://www.instagram.com/pariwisatahsu/p/Df1eYhlJmus/',
     sourceLabel: 'Instagram @pariwisatahsu',
+    displayMode: 'media-and-text',
   },
   {
-    id: 'evt-amuntai-expo-hsu',
-    title: 'Amuntai Expo & Peringatan Hari Jadi ke-74 Kabupaten Hulu Sungai Utara',
+    id: 'evt-pariwisatahsu-Df1eW8Up4kK',
+    title: 'Penguatan Program dan Kelembagaan Ekonomi Kreatif Kalimantan Selatan Tahun 2026',
     summary:
-      'Pameran potensi pariwisata, kerajinan anyaman purun-eceng gondok, dan atraksi seni Sinoman Hadrah serta Madihin di Kota Amuntai.',
+      'Staf Bidang Pariwisata Kab. HSU menghadiri penguatan program dan kelembagaan Ekraf Kalsel 2026 bersama Kemenekraf, Bappeda, dan Biro Organisasi Provinsi Kalsel.',
     content:
-      'Kawasan Jalan Basuki Rahmat Kota Amuntai dipadati pengunjung pada perhelatan tahunan Hari Jadi Kabupaten Hulu Sungai Utara. Pameran ini menampilkan promosi destinasi unggulan seperti Wisata Kerbau Rawa Paminggir–Danau Panggang, Candi Agung, dan aneka produk kreatif masyarakat HSU.',
+      '13 November 2026, Grand Maya Hotel — Staf Bidang Pariwisata menghadiri kegiatan Penguatan Program dan Kelembagaan Ekraf Kalsel 2026. Kegiatan ini menghadirkan sejumlah narasumber, di antaranya perwakilan Kementerian Ekonomi Kreatif (Kemenekraf), Badan Perencanaan Pembangunan Daerah (Bappeda), serta Biro Organisasi Provinsi Kalsel. Pembahasan difokuskan pada penguatan fungsi kelembagaan agar mampu mendukung pengembangan potensi ekonomi kreatif di masing-masing daerah.',
+    category: 'Komunitas',
+    frequency: 'Bulanan',
+    eventDate: '2026-11-13',
+    locationLabel: 'Grand Maya Hotel',
+    participantsCount: 50,
+    organizer: 'Bidang Pariwisata Kab. HSU (@pariwisatahsu)',
+    imageUrl: '/api/media/4ba935f5a9b1a674.jpg',
+    highlights: [
+      'Narasumber dari Kementerian Ekonomi Kreatif (Kemenekraf), Bappeda, dan Biro Organisasi Provinsi Kalsel',
+      'Penguatan fungsi kelembagaan untuk pengembangan ekonomi kreatif daerah',
+    ],
+    sourceUrl: 'https://www.instagram.com/pariwisatahsu/p/Df1eW8Up4kK/',
+    sourceLabel: 'Instagram @pariwisatahsu',
+    displayMode: 'media-and-text',
+  },
+  {
+    id: 'evt-pariwisatahsu-Df1gEaeJ83k',
+    title: 'Festival Negara Dipa (NADIFEST) Tahun 2026: "Miracle of Badudus" di Candi Agung Amuntai',
+    summary:
+      'Dinas Kepemudaan, Olahraga dan Pariwisata Kab. HSU bekerja sama dengan Yayasan Sanggar Air HSU sukses menggelar Nadifest 2026 bertajuk "Miracle of Badudus".',
+    content:
+      '8 November 2026, Candi Agung Amuntai — Dinas Kepemudaan, Olahraga dan Pariwisata Kab. HSU bekerja sama dengan Yayasan Sanggar Air HSU sukses menggelar Nadifest 2026 bertajuk "Miracle of Badudus". Acara ini dihadiri perwakilan dari Kesultanan Banjar, Wakil Bupati Hulu Sungai Utara, Sekretaris Daerah, Ketua DPRD HSU, serta Forkopimda. Festival adat dan budaya ini menjadi ruang pelestarian sekaligus promosi warisan sejarah dan kearifan lokal Kalimantan Selatan.',
     category: 'Wisata',
     frequency: 'Tahunan',
-    eventDate: '2026-04-26',
-    locationLabel: 'Kawasan Jl. Basuki Rahmat, Amuntai Tengah',
-    participantsCount: 3100,
-    organizer: 'Pemkab & Disporapar HSU (@pariwisatahsu)',
-    imageUrl: '/src/assets/images/event_festival_budaya_1796264324463.jpg',
+    eventDate: '2026-11-08',
+    locationLabel: 'Candi Agung, Amuntai Tengah',
+    participantsCount: 1850,
+    organizer: 'Disporapar Kab. HSU (@pariwisatahsu)',
+    imageUrl: '/api/media/590ab0ef43978491.jpg',
     highlights: [
-      'Pameran destinasi wisata unggulan seluruh kecamatan di Kabupaten HSU',
-      'Atraksi seni tradisional Sinoman Hadrah, Madihin, dan pameran UMKM',
-      'Pemutakhiran daftar titik wisata agar mudah diakses masyarakat dan wisatawan',
+      'Digelar pada 8 November 2026 di kawasan Candi Agung Amuntai bersama Yayasan Sanggar Air HSU',
+      'Dihadiri perwakilan Kesultanan Banjar, Wakil Bupati HSU, Sekda, Ketua DPRD HSU, dan Forkopimda',
+      'Pelestarian tradisi Badudus serta promosi warisan sejarah dan kearifan lokal Kalimantan Selatan',
     ],
-    sourceUrl: 'https://www.instagram.com/pariwisatahsu/',
+    sourceUrl: 'https://www.instagram.com/pariwisatahsu/p/Df1gEaeJ83k/',
     sourceLabel: 'Instagram @pariwisatahsu',
+    displayMode: 'media-and-text',
+  },
+  {
+    id: 'evt-pariwisatahsu-Df1eUmipCZM',
+    title: 'Rapat Pemantapan Lintas Sektor Nagara Dipa Festival (NADI FEST) Tahun 2026',
+    summary:
+      'Kadisporapar Kab. HSU bersama Kabid Pariwisata dan dinas terkait menggelar rapat pemantapan kegiatan Nadi Fest 2026 bersama Yayasan Sanggar Air HSU.',
+    content:
+      '5 November 2026, Ruang Bidang Pariwisata — Kadisporapar Kab. HSU beserta Kabid Pariwisata, staf, dan perwakilan dinas-dinas terkait melaksanakan rapat pemantapan kegiatan Nadi Fest 2026 bersama pihak penyelenggara yaitu Yayasan Sanggar Air HSU. Hal ini dilaksanakan agar kegiatan berjalan lancar dan aman, dengan rencana keterlibatan puluhan peserta Badudus, peserta dan seniman tari dari Kab/kota, serta tamu terhormat dari Kesultanan Banjar.',
+    category: 'Komunitas',
+    frequency: 'Tahunan',
+    eventDate: '2026-11-05',
+    locationLabel: 'Ruang Bidang Pariwisata, Amuntai',
+    participantsCount: 40,
+    organizer: 'Bidang Pariwisata Kab. HSU (@pariwisatahsu)',
+    imageUrl: '/api/media/248d6c873f488232.jpg',
+    highlights: [
+      'Koordinasi lintas sektor bersama Yayasan Sanggar Air HSU dan dinas terkait',
+      'Persiapan puluhan peserta Badudus, seniman tari kabupaten/kota, serta tamu Kesultanan Banjar',
+    ],
+    sourceUrl: 'https://www.instagram.com/pariwisatahsu/p/Df1eUmipCZM/',
+    sourceLabel: 'Instagram @pariwisatahsu',
+    displayMode: 'media-and-text',
+  },
+  {
+    id: 'evt-pariwisatahsu-Df1eSCqJOWW',
+    title: 'Workshop Penguatan Promosi Pariwisata "Content Creator Naik Kelas"',
+    summary:
+      'Bidang Pariwisata Kab. HSU mengikutsertakan 11 delegasi Putra Putri Pariwisata dan Pokdarwis HSU dalam workshop pemanfaatan kecerdasan buatan untuk promosi wisata daerah.',
+    content:
+      '4 November 2026, Hotel Darul Istiqomah HST — Kabid Pariwisata beserta staf menghadiri kegiatan Workshop bertajuk "Content Creator Naik Kelas" dengan mengikutsertakan 11 orang terdiri dari Putra Putri Pariwisata dan Pokdarwis asal Hulu Sungai Utara. Diikuti 60 peserta asal kab/kota, kegiatan ini membekali para content creator, pelaku wisata, serta generasi muda agar mampu memanfaatkan kecerdasan buatan (Artificial Intelligence) dalam membuat konten promosi daerah.',
+    category: 'Wisata',
+    frequency: 'Bulanan',
+    eventDate: '2026-11-04',
+    locationLabel: 'Hotel Darul Istiqomah, HST',
+    participantsCount: 60,
+    organizer: 'Bidang Pariwisata Kab. HSU (@pariwisatahsu)',
+    imageUrl: '/api/media/af16197ecf356ece.jpg',
+    highlights: [
+      'Mengikutsertakan 11 orang dari Putra Putri Pariwisata dan Pokdarwis asal Hulu Sungai Utara',
+      'Membekali 60 peserta pelaku wisata dan generasi muda dalam membuat konten promosi daerah',
+    ],
+    sourceUrl: 'https://www.instagram.com/pariwisatahsu/p/Df1eSCqJOWW/',
+    sourceLabel: 'Instagram @pariwisatahsu',
+    displayMode: 'media-and-text',
+  },
+  {
+    id: 'evt-pariwisatahsu-Df1eP_npofu',
+    title: 'Survey Lokasi Penempatan Rambu & Petunjuk Jalan Destinasi Wisata Kab. HSU',
+    summary:
+      'Kabid Pariwisata beserta staf mengunjungi titik destinasi wisata terpencil di HSU untuk koordinasi pemasangan 21 papan rambu petunjuk jalan.',
+    content:
+      '2–5 November 2026, Destinasi Wisata Kab. HSU — Kabid Pariwisata beserta staf berkunjung ke beberapa titik lokasi destinasi wisata yang ada di Hulu Sungai Utara guna memastikan penempatan bersama Juru Pelihara serta izin Kepala Desa setempat untuk pemasangan rambu/petunjuk jalan. Direncanakan ada 21 papan nama yang akan disebar ke beberapa lokasi khususnya destinasi wisata terpencil (kategori desa) untuk memudahkan pengunjung mencari lokasi wisata tersebut.',
+    category: 'Wisata',
+    frequency: 'Bulanan',
+    eventDate: '2026-11-02',
+    locationLabel: 'Destinasi Wisata Kab. Hulu Sungai Utara',
+    participantsCount: 25,
+    organizer: 'Bidang Pariwisata Kab. HSU (@pariwisatahsu)',
+    imageUrl: '/api/media/6d475c0b01a0e254.jpg',
+    highlights: [
+      'Kunjungan lapangan ke situs wisata termasuk Makam Syeich Sulaiman (Pakacangan & Padang Basar, Amuntai)',
+      'Rencana penyebaran 21 papan rambu petunjuk jalan untuk destinasi wisata terpencil di Kab. HSU',
+    ],
+    sourceUrl: 'https://www.instagram.com/pariwisatahsu/p/Df1eP_npofu/',
+    sourceLabel: 'Instagram @pariwisatahsu',
+    displayMode: 'media-and-text',
+  },
+  {
+    id: 'evt-1796267812352-ex79',
+    title: 'Bidang Pariwisata Kab. HSU — Pagelaran Seni, Musik & Harmoni Keberagaman',
+    summary:
+      'Kegiatan seni dan musik bukan sekadar hiburan, melainkan wadah ekspresi, ruang apresiasi, sekaligus sarana memperkuat rasa persatuan di tengah keberagaman masyarakat.',
+    content:
+      'Kegiatan seni dan musik bukan sekadar hiburan, melainkan wadah ekspresi, ruang apresiasi, sekaligus sarana memperkuat rasa persatuan di tengah keberagaman masyarakat.\nMelalui seni, kita belajar menghargai perbedaan dan menemukan harmoni di antara keberagaman.\nInilah semangat yang sejalan dengan nilai-nilai Sumpah Pemuda dan cita-cita HSU Bangkit.',
+    category: 'Wisata',
+    frequency: 'Mingguan',
+    eventDate: '2025-10-03',
+    locationLabel: 'Kab. Hulu Sungai Utara',
+    participantsCount: 50,
+    organizer: 'Bidang Pariwisata Kab. HSU (@pariwisatahsu)',
+    imageUrl: '/src/assets/images/event_festival_budaya_1796264324463.jpg',
+    highlights: ['Dokumentasi kegiatan dari rujukan berita resmi daerah'],
+    sourceUrl: 'https://www.instagram.com/pariwisatahsu/p/DPoAXcVD8Kq/',
+    sourceLabel: 'Instagram @pariwisatahsu',
+    displayMode: 'media-and-text',
   },
 ];
 
@@ -2119,17 +2183,30 @@ export function createApiApp(): express.Express {
 
   app.get('/api/media/:filename', (req: Request, res: Response) => {
     const filename = typeof req.params.filename === 'string' ? req.params.filename : '';
-    if (!/^[a-f0-9]{16}\.(jpg|png|webp)$/i.test(filename)) {
+    const extMatch = filename.match(/^[a-f0-9]{16}\.(jpg|png|webp)$/i);
+    if (!extMatch) {
       res.status(404).end();
       return;
     }
-    const resolved = path.resolve(MEDIA_DIR, filename);
-    if (!resolved.startsWith(MEDIA_DIR + path.sep) || !fs.existsSync(resolved)) {
+    const candidateDirs = Array.from(new Set([MEDIA_DIR, PROJECT_MEDIA_DIR]));
+    let resolvedFile: string | null = null;
+    for (const dir of candidateDirs) {
+      const candidate = path.resolve(dir, filename);
+      if (candidate.startsWith(dir + path.sep) && fs.existsSync(candidate)) {
+        resolvedFile = candidate;
+        break;
+      }
+    }
+    if (!resolvedFile) {
       res.status(404).end();
       return;
     }
+    const ext = extMatch[1].toLowerCase();
+    const contentType =
+      ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+    res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'public, max-age=86400');
-    res.sendFile(resolved);
+    res.send(fs.readFileSync(resolvedFile));
   });
 
   app.post('/api/events/upload-media', (req: Request, res: Response) => {
