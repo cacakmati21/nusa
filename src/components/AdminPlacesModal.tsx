@@ -25,7 +25,7 @@ import {
 import {AdminNewsPanel} from './AdminNewsPanel';
 import {AdminReviewsPanel} from './AdminReviewsPanel';
 import {LeafletMapView} from './LeafletMapView';
-import {GoogleMapSdkView, buildGoogleMapsSearchUrl} from './GoogleMapView';
+import {buildGoogleMapsSearchUrl} from './GoogleMapView';
 
 interface AdminPlacesModalProps {
   isOpen: boolean;
@@ -37,7 +37,6 @@ interface AdminPlacesModalProps {
   onClearInitialEventToEdit?: () => void;
   onClose: () => void;
   customPlaces: CachedPlace[];
-  mapsApiAvailable?: boolean;
   onPlacesChanged: () => Promise<void>;
   onSelectOnMap: (place: CachedPlace) => void;
   events: PeriodicEvent[];
@@ -94,7 +93,6 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
   onClearInitialEventToEdit,
   onClose,
   customPlaces,
-  mapsApiAvailable = false,
   onPlacesChanged,
   onSelectOnMap,
   events,
@@ -716,31 +714,17 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
                   </div>
 
                   <div className="h-44 w-full overflow-hidden rounded-lg border border-neutral-200">
-                    {mapsApiAvailable ? (
-                      <GoogleMapSdkView
-                        compact
-                        center={parsedCoord}
-                        zoom={14}
-                        pickerMarker={parsedCoord}
-                        pickerColor={category === 'olahraga' ? '#2563EB' : '#059669'}
-                        onMapClick={(pt) => {
-                          setLatStr(pt.lat.toFixed(6));
-                          setLngStr(pt.lng.toFixed(6));
-                        }}
-                      />
-                    ) : (
-                      <LeafletMapView
-                        compact
-                        center={parsedCoord}
-                        zoom={14}
-                        pickerMarker={parsedCoord}
-                        pickerColor={category === 'olahraga' ? '#2563EB' : '#059669'}
-                        onMapClick={(pt) => {
-                          setLatStr(pt.lat.toFixed(6));
-                          setLngStr(pt.lng.toFixed(6));
-                        }}
-                      />
-                    )}
+                    <LeafletMapView
+                      compact
+                      center={parsedCoord}
+                      zoom={14}
+                      pickerMarker={parsedCoord}
+                      pickerColor={category === 'olahraga' ? '#2563EB' : '#059669'}
+                      onMapClick={(pt) => {
+                        setLatStr(pt.lat.toFixed(6));
+                        setLngStr(pt.lng.toFixed(6));
+                      }}
+                    />
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">

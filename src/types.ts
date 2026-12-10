@@ -7,7 +7,7 @@ export interface LatLngPoint {
   lng: number;
 }
 
-export interface GooglePlaceReview {
+export interface PlaceReview {
   rating?: number;
   text?: string;
   relativePublishTimeDescription?: string;
@@ -16,7 +16,7 @@ export interface GooglePlaceReview {
   authorPhotoUri?: string;
 }
 
-export interface GooglePhotoAttribution {
+export interface PhotoAttribution {
   displayName: string;
   uri?: string;
 }
@@ -41,13 +41,12 @@ export interface CachedPlace {
   googleMapsUri?: string;
   photoUrl?: string;
   photoUrls?: string[];
-  photoAttribution?: GooglePhotoAttribution | null;
-  photoAttributions?: GooglePhotoAttribution[];
+  photoAttribution?: PhotoAttribution | null;
+  photoAttributions?: PhotoAttribution[];
   facilityHighlights?: string[];
-  googleReviews?: GooglePlaceReview[];
+  googleReviews?: PlaceReview[];
   cachedAt: string;
   isAdminManaged?: boolean;
-  googlePlaceId?: string;
   kecamatanId?: string;
   kecamatanName?: string;
   villageLabel?: string;

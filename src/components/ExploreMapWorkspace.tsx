@@ -37,7 +37,6 @@ import {sanitizeCustomPlaceId} from '../lib/customPlacesService';
 import {LeafletMapView} from './LeafletMapView';
 import {
   GoogleMapEmbedView,
-  GoogleMapSdkView,
   buildGoogleMapsDirectionsUrl,
   buildGoogleMapsSearchUrl,
 } from './GoogleMapView';
@@ -45,7 +44,6 @@ import {
 interface ExploreMapWorkspaceProps {
   mode: 'wisata' | 'olahraga';
   customPlaces?: CachedPlace[];
-  mapsApiAvailable?: boolean;
   onOpenAdmin?: () => void;
   onEditPlace?: (place: CachedPlace) => void;
   focusedPlace?: CachedPlace | null;
@@ -107,18 +105,6 @@ function formatBusinessStatusLabel(status?: string | null): string | null {
   }
 }
 
-interface GoogleEnrichmentRecord {
-  rating?: number;
-  userRatingCount?: number;
-  googleMapsUri?: string;
-  weekdayDescriptions?: string[];
-  isOpenNow?: boolean | null;
-  photos: Array<{
-    url: string;
-    attribution?: {displayName: string; uri?: string};
-  }>;
-}
-
 const ALL_HSU_CENTER: LatLngPoint = {lat: -2.435, lng: 115.175};
 
 function matchesWisataFilter(subCategory: string, filterId: string, filterLabel: string): boolean {
@@ -146,7 +132,6 @@ function matchesOlahragaFilter(subCategory: string, filterId: string, filterLabe
 export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   mode,
   customPlaces = [],
-  mapsApiAvailable = false,
   onOpenAdmin,
   onEditPlace,
   focusedPlace = null,
@@ -162,7 +147,6 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   const [mapViewMode, setMapViewMode] = useState<'google' | 'multi-pin'>('google');
 
   const [osmPlaces, setOsmPlaces] = useState<CachedPlace[]>([]);
-  const [googleEnrichMap, setGoogleEnrichMap] = useState<Record<string, GoogleEnrichmentRecord>>({});
   const [brokenCardPhotos, setBrokenCardPhotos] = useState<Record<string, boolean>>({});
   const [selectedPlace, setSelectedPlace] = useState<CachedPlace | null>(null);
   const [loadingPlaces, setLoadingPlaces] = useState<boolean>(false);
@@ -201,37 +185,6 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   const [brokenProfilePhotos, setBrokenProfilePhotos] = useState<Record<string, boolean>>({});
   const profileSectionRef = useRef<HTMLDivElement | null>(null);
 
-  // Enrich places with live Google Maps Place Details & Photos
-  useEffect(() => {
-    const prioritized = [
-      ...customPlaces.filter((p) => p.category === mode),
-      ...customPlaces.filter((p) => p.category !== mode),
-    ];
-    const missingIds = Array.from(
-      new Set(
-        prioritized
-          .map((p) => p.googlePlaceId)
-          .filter((id): id is string => Boolean(id && !googleEnrichMap[id]))
-      )
-    ).slice(0, 36);
-    if (missingIds.length === 0) return;
-
-    let cancelled = false;
-    fetch(`/api/places/google-enrich?placeIds=${encodeURIComponent(missingIds.join(','))}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: {items?: Record<string, GoogleEnrichmentRecord>} | null) => {
-        if (!cancelled && data?.items && Object.keys(data.items).length > 0) {
-          setGoogleEnrichMap((prev) => ({...prev, ...data.items}));
-        }
-      })
-      .catch(() => {
-        // Optional live enrichment; seeded photo proxy URLs remain active
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [customPlaces, googleEnrichMap]);
-
   // Reset filter when mode switches between wisata <-> olahraga
   useEffect(() => {
     setActiveFilterId(mode === 'wisata' ? WISATA_FILTERS[0].id : OLAHRAGA_FILTERS[0].id);
@@ -262,36 +215,13 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     return isAllHubs ? ALL_HSU_CENTER : activeHub.center;
   }, [activeHub, isAllHubs, resolvedAreaCenter, userPosition]);
 
-  const enrichedCustomPlaces = useMemo(() => {
-    return customPlaces.map((cp) => {
-      const enrich = cp.googlePlaceId ? googleEnrichMap[cp.googlePlaceId] : undefined;
-      if (!enrich) return cp;
-      const livePhotos = enrich.photos.map((p) => p.url);
-      const liveAttrs = enrich.photos
-        .map((p) => p.attribution)
-        .filter((a): a is {displayName: string; uri?: string} => Boolean(a));
-      return {
-        ...cp,
-        rating: enrich.rating ?? cp.rating,
-        userRatingCount: enrich.userRatingCount ?? cp.userRatingCount,
-        googleMapsUri: enrich.googleMapsUri ?? cp.googleMapsUri,
-        weekdayDescriptions: enrich.weekdayDescriptions ?? cp.weekdayDescriptions,
-        isOpenNow: enrich.isOpenNow ?? cp.isOpenNow,
-        photoUrl: livePhotos[0] ?? cp.photoUrl,
-        photoUrls: livePhotos.length > 0 ? livePhotos : cp.photoUrls,
-        photoAttribution: liveAttrs[0] ?? cp.photoAttribution,
-        photoAttributions: liveAttrs.length > 0 ? liveAttrs : cp.photoAttributions,
-      };
-    });
-  }, [customPlaces, googleEnrichMap]);
-
   const matchingCustomPlaces = useMemo(() => {
     const activeFilter =
       filterOptions.find((f) => f.id === activeFilterId) ?? filterOptions[0];
     const isAllFilter = activeFilterId === 'all-wisata' || activeFilterId === 'all-olahraga';
     const q = searchQuery.trim().toLowerCase();
 
-    return enrichedCustomPlaces.filter((cp) => {
+    return customPlaces.filter((cp) => {
       if (cp.category !== mode) return false;
       if (!isAllHubs && cp.kecamatanId && cp.kecamatanId !== selectedHubId && !q) {
         return false;
@@ -318,7 +248,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
       }
       return true;
     });
-  }, [enrichedCustomPlaces, mode, isAllHubs, selectedHubId, selectedVillage, activeFilterId, filterOptions, searchQuery]);
+  }, [customPlaces, mode, isAllHubs, selectedHubId, selectedVillage, activeFilterId, filterOptions, searchQuery]);
 
   const matchingOsmPlaces = useMemo(() => {
     const activeFilter =
@@ -526,11 +456,11 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     onFocusedPlaceHandled?.();
   }, [focusedPlace, handleSelectPlace, onFocusedPlaceHandled]);
 
-  // Keep selectedPlace synchronized if added, edited, removed, or enriched
+  // Keep selectedPlace synchronized if added, edited, or removed
   useEffect(() => {
     if (!selectedPlace) return;
     const sanitizedId = sanitizeCustomPlaceId(selectedPlace.id);
-    const latest = enrichedCustomPlaces.find(
+    const latest = customPlaces.find(
       (cp) => cp.id === selectedPlace.id || cp.id === sanitizedId
     );
     if (selectedPlace.isAdminManaged && !latest) {
@@ -545,7 +475,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     ) {
       setSelectedPlace(latest);
     }
-  }, [enrichedCustomPlaces, selectedPlace]);
+  }, [customPlaces, selectedPlace]);
 
   // Compute route via free server OSRM proxy (with Haversine fallback)
   const handleComputeRoute = useCallback(
@@ -1054,32 +984,30 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {!mapsApiAvailable && (
-                  <div className="flex items-center gap-1 rounded-lg bg-stone-200/70 p-0.5 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => setMapViewMode('google')}
-                      className={`rounded-md px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
-                        mapViewMode === 'google'
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      Google Maps
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMapViewMode('multi-pin')}
-                      className={`rounded-md px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
-                        mapViewMode === 'multi-pin'
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      Peta Semua Pin
-                    </button>
-                  </div>
-                )}
+                <div className="flex items-center gap-1 rounded-lg bg-stone-200/70 p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setMapViewMode('google')}
+                    className={`rounded-md px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
+                      mapViewMode === 'google'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Google Maps
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMapViewMode('multi-pin')}
+                    className={`rounded-md px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
+                      mapViewMode === 'multi-pin'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Peta Semua Pin
+                  </button>
+                </div>
 
                 <a
                   href={
@@ -1093,8 +1021,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                         ? buildGoogleMapsSearchUrl(
                             selectedPlace.location,
                             selectedPlace.name,
-                            selectedPlace.googleMapsUri,
-                            selectedPlace.googlePlaceId
+                            selectedPlace.googleMapsUri
                           )
                         : buildGoogleMapsSearchUrl(mapCenter)
                   }
@@ -1109,22 +1036,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
             </div>
 
             <div className="h-[440px] lg:h-[520px] w-full relative">
-              {mapsApiAvailable ? (
-                <GoogleMapSdkView
-                  center={mapCenter}
-                  zoom={mapZoom}
-                  places={displayedPlaces}
-                  selectedPlace={selectedPlace}
-                  mode={mode}
-                  userPosition={simulatedPosition ?? userPosition}
-                  routeOrigin={activeRoute?.origin ?? currentCenter}
-                  routeDestination={activeRoute?.destination ?? selectedPlace?.location ?? null}
-                  routePath={activeRoute?.path ?? null}
-                  travelMode={travelMode}
-                  onSelectPlace={(pl) => void handleSelectPlace(pl)}
-                  onRoutePlace={(pl) => void handleComputeRoute(pl)}
-                />
-              ) : mapViewMode === 'google' ? (
+              {mapViewMode === 'google' ? (
                 <GoogleMapEmbedView
                   center={mapCenter}
                   zoom={mapZoom}
@@ -1211,8 +1123,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                 const googleMapsPlaceLink = buildGoogleMapsSearchUrl(
                   selectedPlace.location,
                   selectedPlace.name,
-                  selectedPlace.googleMapsUri,
-                  selectedPlace.googlePlaceId
+                  selectedPlace.googleMapsUri
                 );
                 const googleMapsRouteLink = buildGoogleMapsDirectionsUrl(
                   selectedPlace.location,
@@ -1281,25 +1192,20 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                               )}
                             </div>
 
-                            {activePhoto && activePhoto.includes('/api/places/google-photo') && (
+                            {activePhoto && activePhotoAttr?.displayName && (
                               <p className="text-[11px] text-neutral-500 leading-tight">
-                                Foto Google Maps
-                                {activePhotoAttr?.displayName && (
-                                  <>
-                                    {' · © '}
-                                    {activePhotoAttr.uri ? (
-                                      <a
-                                        href={activePhotoAttr.uri}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="underline hover:text-neutral-800"
-                                      >
-                                        {activePhotoAttr.displayName}
-                                      </a>
-                                    ) : (
-                                      <span>{activePhotoAttr.displayName}</span>
-                                    )}
-                                  </>
+                                Foto:{' '}
+                                {activePhotoAttr.uri ? (
+                                  <a
+                                    href={activePhotoAttr.uri}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline hover:text-neutral-800"
+                                  >
+                                    {activePhotoAttr.displayName}
+                                  </a>
+                                ) : (
+                                  <span>{activePhotoAttr.displayName}</span>
                                 )}
                               </p>
                             )}
@@ -1666,7 +1572,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                       if (navSimRunning) {
                         setNavSimRunning(false);
                       } else {
-                        if (!mapsApiAvailable) setMapViewMode('multi-pin');
+                        setMapViewMode('multi-pin');
                         if (navSimIndex >= activeRoute.path.length - 1) setNavSimIndex(0);
                         setNavSimRunning(true);
                       }

@@ -1,5 +1,4 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {APIProvider} from '@vis.gl/react-google-maps';
 import {Compass, Dumbbell, Newspaper, SlidersHorizontal} from 'lucide-react';
 import type {AppTab, CachedPlace, PeriodicEvent} from './types';
 import {fetchCustomPlaces} from './lib/customPlacesService';
@@ -7,8 +6,6 @@ import {NewsDashboard} from './components/NewsDashboard';
 import {ExploreMapWorkspace} from './components/ExploreMapWorkspace';
 import {AdminPlacesModal} from './components/AdminPlacesModal';
 import {ErrorBoundary} from './components/ErrorBoundary';
-
-const MAPS_LIBRARIES = ['places', 'routes', 'marker', 'geometry'];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
@@ -21,28 +18,6 @@ export default function App() {
   const [focusedAdminPlace, setFocusedAdminPlace] = useState<CachedPlace | null>(null);
   const [placeToEdit, setPlaceToEdit] = useState<CachedPlace | null>(null);
   const [eventToEdit, setEventToEdit] = useState<PeriodicEvent | null>(null);
-  const [mapsApiKey, setMapsApiKey] = useState<string>(() =>
-    typeof import.meta.env.VITE_GOOGLE_MAPS_API_KEY === 'string'
-      ? import.meta.env.VITE_GOOGLE_MAPS_API_KEY.trim()
-      : ''
-  );
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/client-config')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((cfg: {mapsApiKey?: string} | null) => {
-        if (active && cfg?.mapsApiKey) {
-          setMapsApiKey(cfg.mapsApiKey.trim());
-        }
-      })
-      .catch(() => {
-        // Optional runtime config; free Google Maps Embed stays active
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const loadCustomPlaces = useCallback(async () => {
     try {
@@ -110,10 +85,9 @@ export default function App() {
     {id: 'olahraga', label: 'Sarana Olahraga', icon: <Dumbbell className="h-4 w-4" aria-hidden="true" />},
   ];
 
-  const mapsApiAvailable = Boolean(mapsApiKey);
-
-  const shellContent = (
-    <div className="min-h-screen flex flex-col bg-neutral-50 text-neutral-900">
+  return (
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col bg-neutral-50 text-neutral-900">
         {/* Top Navigation Bar */}
         <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/85 backdrop-blur-md">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-14 md:h-16">
@@ -179,7 +153,6 @@ export default function App() {
             <ExploreMapWorkspace
               mode={activeTab}
               customPlaces={customPlaces}
-              mapsApiAvailable={mapsApiAvailable}
               onOpenAdmin={() => setManageModalOpen(true)}
               onEditPlace={handleOpenEditPlace}
               focusedPlace={focusedAdminPlace}
@@ -199,7 +172,6 @@ export default function App() {
           onClearInitialEventToEdit={() => setEventToEdit(null)}
           onClose={() => setManageModalOpen(false)}
           customPlaces={customPlaces}
-          mapsApiAvailable={mapsApiAvailable}
           onPlacesChanged={loadCustomPlaces}
           onSelectOnMap={(place) => {
             setActiveTab(place.category);
@@ -218,7 +190,7 @@ export default function App() {
               Jelajah HSU · Kabupaten Hulu Sungai Utara — Peta Wisata, Olahraga Publik &amp; Warta Kegiatan
             </p>
             <p>
-              Tampilan peta terhubung ke{' '}
+              Tampilan peta gratis terhubung ke{' '}
               <a
                 href="https://maps.google.com/?hl=id"
                 target="_blank"
@@ -227,14 +199,14 @@ export default function App() {
               >
                 Google Maps
               </a>{' '}
-              ·{' '}
+              &amp;{' '}
               <a
-                href="https://cloud.google.com/maps-platform/terms?utm_campaign=gmp_mcp_codeassist_v1_aistudio"
+                href="https://www.openstreetmap.org/copyright"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline hover:text-neutral-800"
               >
-                Ketentuan Layanan
+                OpenStreetMap
               </a>
             </p>
           </div>
@@ -265,22 +237,6 @@ export default function App() {
           </div>
         </nav>
       </div>
-  );
-
-  return (
-    <ErrorBoundary>
-      {mapsApiKey ? (
-        <APIProvider
-          apiKey={mapsApiKey}
-          language="id"
-          region="ID"
-          libraries={MAPS_LIBRARIES}
-        >
-          {shellContent}
-        </APIProvider>
-      ) : (
-        shellContent
-      )}
     </ErrorBoundary>
   );
 }

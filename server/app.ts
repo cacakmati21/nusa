@@ -84,6 +84,11 @@ export interface PeriodicEvent {
   displayMode?: 'media-and-text' | 'image-only' | 'text-only';
 }
 
+export interface PhotoAttribution {
+  displayName: string;
+  uri?: string;
+}
+
 export interface StoredPlaceRecord {
   id: string;
   name: string;
@@ -100,10 +105,11 @@ export interface StoredPlaceRecord {
   websiteUri?: string;
   photoUrl?: string;
   photoUrls?: string[];
+  photoAttribution?: PhotoAttribution | null;
+  photoAttributions?: PhotoAttribution[];
   facilityHighlights?: string[];
   cachedAt: string;
   isAdminManaged: boolean;
-  googlePlaceId?: string;
   kecamatanId: string;
   kecamatanName: string;
   villageLabel?: string;
@@ -291,22 +297,39 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.41377, lng: 115.2483},
     category: 'wisata',
     subCategory: 'Sejarah & Budaya',
-    primaryTypeDisplayName: 'Sejarah & Budaya · Google Maps',
+    primaryTypeDisplayName: 'Sejarah & Budaya',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Peninggalan Kerajaan Negara Dipa abad ke-14; situs bersejarah paling ikonik di Kabupaten Hulu Sungai Utara beserta museum benda purbakala.',
     openingHoursSummary: 'Senin–Minggu, 08.00–17.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 08.00–17.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJ1UHHA_A45S0Rc4VI-Y1T51c&index=0&maxWidth=900',
+    photoUrl: '/images/places/candi-agung-1.jpg',
     photoUrls: [
-      '/api/places/google-photo?placeId=ChIJ1UHHA_A45S0Rc4VI-Y1T51c&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJ1UHHA_A45S0Rc4VI-Y1T51c&index=1&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJ1UHHA_A45S0Rc4VI-Y1T51c&index=2&maxWidth=900',
+      '/images/places/candi-agung-1.jpg',
+      '/images/places/candi-agung-2.jpg',
+      '/images/places/candi-agung-3.jpg',
+    ],
+    photoAttribution: {
+      displayName: 'Martini Rahman · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Candi_Agung_Amuntai.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Martini Rahman · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Candi_Agung_Amuntai.jpg',
+      },
+      {
+        displayName: 'Martini Rahman · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Telaga_Darah_Empu_Mandastana_Candi_Agung_Amuntai.jpg',
+      },
+      {
+        displayName: 'Martini Rahman · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Situs_Tiang_Sembilan_Candi_Agung_Amuntai.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Mushola', 'Gazebo & tempat duduk'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJ1UHHA_A45S0Rc4VI-Y1T51c',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Sungai Malang',
@@ -318,22 +341,39 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.420313, lng: 115.254589},
     category: 'wisata',
     subCategory: 'Sejarah & Budaya',
-    primaryTypeDisplayName: 'Sejarah & Budaya · Google Maps',
+    primaryTypeDisplayName: 'Sejarah & Budaya',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Wisata religi utama dengan arsitektur megah dan menjadi landmark kebanggaan Kota Amuntai di Kabupaten Hulu Sungai Utara.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJO-8B0-s45S0RhkzhRIhFGPU&index=0&maxWidth=900',
+    photoUrl: '/images/places/masjid-attaqwa-1.jpg',
     photoUrls: [
-      '/api/places/google-photo?placeId=ChIJO-8B0-s45S0RhkzhRIhFGPU&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJO-8B0-s45S0RhkzhRIhFGPU&index=1&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJO-8B0-s45S0RhkzhRIhFGPU&index=2&maxWidth=900',
+      '/images/places/masjid-attaqwa-1.jpg',
+      '/images/places/masjid-attaqwa-2.jpg',
+      '/images/places/masjid-attaqwa-3.jpg',
+    ],
+    photoAttribution: {
+      displayName: 'Ezagren (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Masjid_Raya_Amuntai.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ezagren (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Masjid_Raya_Amuntai.jpg',
+      },
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Masjid_Raya_At-Taqwa_Amuntai_-_Pintu_Timur.jpg',
+      },
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Masjid_Raya_At-Taqwa_Amuntai_-_Mihrab.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Akses ramah kursi roda'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJO-8B0-s45S0RhkzhRIhFGPU',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
@@ -345,21 +385,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.419442, lng: 115.253853},
     category: 'wisata',
     subCategory: 'Sejarah & Budaya',
-    primaryTypeDisplayName: 'Sejarah & Budaya · Google Maps',
+    primaryTypeDisplayName: 'Sejarah & Budaya',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Koleksi kehidupan tradisional masyarakat Banjar dan arsip foto-foto lama perkembangan Kota Amuntai di Kabupaten Hulu Sungai Utara.',
     openingHoursSummary: 'Senin–Sabtu, 08.00–16.00 WITA',
     weekdayDescriptions: ['Senin–Sabtu: 08.00–16.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJX-GmYek45S0RLfXzmwidv9s&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJX-GmYek45S0RLfXzmwidv9s&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJX-GmYek45S0RLfXzmwidv9s&index=1&maxWidth=900',
+    photoUrl: '/images/places/museum-banjar.jpg',
+    photoUrls: ['/images/places/museum-banjar.jpg', '/images/places/candi-agung-2.jpg'],
+    photoAttribution: {
+      displayName: 'Khafi Muzakkir · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Rumah_Adat_Banjar_Bubungan_Tinggi_1.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Khafi Muzakkir · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Rumah_Adat_Banjar_Bubungan_Tinggi_1.jpg',
+      },
+      {
+        displayName: 'Martini Rahman · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Telaga_Darah_Empu_Mandastana_Candi_Agung_Amuntai.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Spot foto utama', 'Toilet umum'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJX-GmYek45S0RLfXzmwidv9s',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
@@ -371,21 +421,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.43963, lng: 115.241326},
     category: 'wisata',
     subCategory: 'Sejarah & Budaya',
-    primaryTypeDisplayName: 'Sejarah & Budaya · Google Maps',
+    primaryTypeDisplayName: 'Sejarah & Budaya',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Masjid tua bersejarah di tepian Sungai Negara yang menyimpan nilai arsitektur dan sejarah dakwah Islam masyarakat Banjar di HSU.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJxTAfl9Q45S0RCtJOQ0I5zUQ&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJxTAfl9Q45S0RCtJOQ0I5zUQ&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJxTAfl9Q45S0RCtJOQ0I5zUQ&index=1&maxWidth=900',
+    photoUrl: '/images/places/mesjid-banjar.jpg',
+    photoUrls: ['/images/places/mesjid-banjar.jpg', '/images/places/masjid-attaqwa-1.jpg'],
+    photoAttribution: {
+      displayName: 'Ezagren (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Masjid_Pusaka_Banua_Lawas.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ezagren (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Masjid_Pusaka_Banua_Lawas.jpg',
+      },
+      {
+        displayName: 'Ezagren (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Masjid_Raya_Amuntai.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Mushola'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJxTAfl9Q45S0RCtJOQ0I5zUQ',
     kecamatanId: 'amuntai-selatan',
     kecamatanName: 'Amuntai Selatan',
     villageLabel: 'Desa Jarang Kuantan',
@@ -397,21 +457,39 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.440285, lng: 115.013983},
     category: 'wisata',
     subCategory: 'Wisata Alam & Rawa',
-    primaryTypeDisplayName: 'Wisata Alam & Rawa · Google Maps',
+    primaryTypeDisplayName: 'Wisata Alam & Rawa',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Melihat kawanan kerbau rawa yang hidup dan berenang di perairan rawa menuju kalang hadangan; pemandangan indah saat senja.',
     openingHoursSummary: 'Senin–Minggu, 07.00–18.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 07.00–18.00 WITA (Waktu terbaik 16.00 WITA)'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJofNYK7Ml5S0RoLIlyKeYq0g&index=0&maxWidth=900',
+    photoUrl: '/images/places/kerbau-rawa-1.jpg',
     photoUrls: [
-      '/api/places/google-photo?placeId=ChIJofNYK7Ml5S0RoLIlyKeYq0g&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJofNYK7Ml5S0RoLIlyKeYq0g&index=1&maxWidth=900',
+      '/images/places/kerbau-rawa-1.jpg',
+      '/images/places/kerbau-rawa-2.jpg',
+      '/images/places/kerbau-rawa-3.jpg',
+    ],
+    photoAttribution: {
+      displayName: 'Dwi Siaga Wanto, S.Mat · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Kerbau_Rawa_Paminggir.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Dwi Siaga Wanto, S.Mat · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Kerbau_Rawa_Paminggir.jpg',
+      },
+      {
+        displayName: 'Herusutimbul · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Menggiring_Kerbau_Rawa_Ke_Kandang.jpg',
+      },
+      {
+        displayName: 'Nabil irfandha · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Kerbau_Rawa_from_Banjarmasin.jpg',
+      },
     ],
     facilityHighlights: ['Dermaga / akses perahu', 'Spot foto utama', 'Kantin / UMKM lokal'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJofNYK7Ml5S0RoLIlyKeYq0g',
     kecamatanId: 'paminggir',
     kecamatanName: 'Paminggir',
     villageLabel: 'Desa Bararawa',
@@ -423,21 +501,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.430041, lng: 115.34302},
     category: 'wisata',
     subCategory: 'Wisata Alam & Rawa',
-    primaryTypeDisplayName: 'Wisata Alam & Rawa · Google Maps',
+    primaryTypeDisplayName: 'Wisata Alam & Rawa',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Spot sunrise dan sunset dengan panorama hamparan rawa luas sepanjang jalur Desa Beringin menuju Pulau Damar di Kecamatan Banjang.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam (Terbaik saat fajar & senja)'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJmcOXoDVB5S0RNVrb3HJEzTI&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJmcOXoDVB5S0RNVrb3HJEzTI&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJmcOXoDVB5S0RNVrb3HJEzTI&index=1&maxWidth=900',
+    photoUrl: '/images/places/sunset-rawa.jpg',
+    photoUrls: ['/images/places/sunset-rawa.jpg', '/images/places/susur-rawa.jpg'],
+    photoAttribution: {
+      displayName: 'Pangalau · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Luagan_Lalak_Forest_Recreation_Park_visit_2024_17.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Pangalau · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Luagan_Lalak_Forest_Recreation_Park_visit_2024_17.jpg',
+      },
+      {
+        displayName: 'Kang Menyan · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Pulau_Sambujur,_Tampakang.jpg',
+      },
     ],
     facilityHighlights: ['Spot foto utama', 'Area parkir gratis'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJmcOXoDVB5S0RNVrb3HJEzTI',
     kecamatanId: 'banjang',
     kecamatanName: 'Banjang',
     villageLabel: 'Desa Pulau Damar',
@@ -449,18 +537,30 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.526596, lng: 115.242268},
     category: 'wisata',
     subCategory: 'Wisata Alam & Rawa',
-    primaryTypeDisplayName: 'Wisata Alam & Rawa · Google Maps',
+    primaryTypeDisplayName: 'Wisata Alam & Rawa',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Danau alami yang tenang dengan pantulan air jernih dan suasana pedesaan asri untuk bersantai di Desa Pinang Habang.',
     openingHoursSummary: 'Senin–Minggu, 06.00–18.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.00–18.00 WITA'],
-    photoUrl: '/src/assets/images/event_desa_wisata_1796264325324.jpg',
-    photoUrls: ['/src/assets/images/event_desa_wisata_1796264325324.jpg'],
+    photoUrl: '/images/places/danau-kalimantan.jpg',
+    photoUrls: [
+      '/images/places/danau-kalimantan.jpg',
+      '/src/assets/images/event_desa_wisata_1796264325324.jpg',
+    ],
+    photoAttribution: {
+      displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Danau_Malawen.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Danau_Malawen.jpg',
+      },
+    ],
     facilityHighlights: ['Spot foto utama', 'Area parkir gratis'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJOTCDNHIV5S0RGCnyAcDRXQI',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Desa Pinang Habang',
@@ -472,21 +572,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.524192, lng: 114.860128},
     category: 'wisata',
     subCategory: 'Wisata Alam & Rawa',
-    primaryTypeDisplayName: 'Wisata Alam & Rawa · Google Maps',
+    primaryTypeDisplayName: 'Wisata Alam & Rawa',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Susur rawa dengan perahu kelotok menyusuri perkampungan perairan dan hamparan rawa khas Hulu Sungai Utara.',
     openingHoursSummary: 'Senin–Minggu, 06.30–17.30 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.30–17.30 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJp6Gg837g5C0RZlMp3dUS_QY&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJp6Gg837g5C0RZlMp3dUS_QY&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJp6Gg837g5C0RZlMp3dUS_QY&index=1&maxWidth=900',
+    photoUrl: '/images/places/susur-rawa.jpg',
+    photoUrls: ['/images/places/susur-rawa.jpg', '/images/places/kerbau-rawa-2.jpg'],
+    photoAttribution: {
+      displayName: 'Kang Menyan · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Pulau_Sambujur,_Tampakang.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Kang Menyan · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Pulau_Sambujur,_Tampakang.jpg',
+      },
+      {
+        displayName: 'Herusutimbul · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Menggiring_Kerbau_Rawa_Ke_Kandang.jpg',
+      },
     ],
     facilityHighlights: ['Dermaga / akses perahu', 'Spot foto utama'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJp6Gg837g5C0RZlMp3dUS_QY',
     kecamatanId: 'paminggir',
     kecamatanName: 'Paminggir',
     villageLabel: 'Desa Paminggir',
@@ -498,21 +608,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.413427, lng: 115.22396},
     category: 'wisata',
     subCategory: 'Budaya & Kerajinan',
-    primaryTypeDisplayName: 'Budaya & Kerajinan · Google Maps',
+    primaryTypeDisplayName: 'Budaya & Kerajinan',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Pusat pengembangbiakan dan penetasan itik Alabio, satwa unggas endemik yang menjadi ikon Kabupaten Hulu Sungai Utara.',
     openingHoursSummary: 'Senin–Minggu, 07.00–17.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 07.00–17.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJp4tWHBE55S0Rawn7wtZHv_Q&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJp4tWHBE55S0Rawn7wtZHv_Q&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJp4tWHBE55S0Rawn7wtZHv_Q&index=1&maxWidth=900',
+    photoUrl: '/images/places/itik-alabio-2.jpg',
+    photoUrls: ['/images/places/itik-alabio-2.jpg', '/images/places/itik-alabio-1.jpg'],
+    photoAttribution: {
+      displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Tugu_Itik_Alabio_Amuntai_002.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Tugu_Itik_Alabio_Amuntai_002.jpg',
+      },
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Tugu_Itik_Alabio_Amuntai_001.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJp4tWHBE55S0Rawn7wtZHv_Q',
     kecamatanId: 'amuntai-selatan',
     kecamatanName: 'Amuntai Selatan',
     villageLabel: 'Desa Mamar',
@@ -524,21 +644,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.422289, lng: 115.208999},
     category: 'wisata',
     subCategory: 'Budaya & Kerajinan',
-    primaryTypeDisplayName: 'Budaya & Kerajinan · Google Maps',
+    primaryTypeDisplayName: 'Budaya & Kerajinan',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Sentra kerajinan tikar, anyaman purun, rotan, dan eceng gondok (ilung) dengan pengalaman belajar langsung bersama perajin lokal.',
     openingHoursSummary: 'Senin–Sabtu, 08.00–17.00 WITA',
     weekdayDescriptions: ['Senin–Sabtu: 08.00–17.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJ62zk9oM55S0RnkwTW6GcNnQ&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJ62zk9oM55S0RnkwTW6GcNnQ&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJ62zk9oM55S0RnkwTW6GcNnQ&index=1&maxWidth=900',
+    photoUrl: '/images/places/anyaman-purun.jpg',
+    photoUrls: ['/images/places/anyaman-purun.jpg', '/images/places/pasar-kerajinan-1.jpg'],
+    photoAttribution: {
+      displayName: 'Diranputri12 · CC BY 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Anyaman_Tikar_Purun.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Diranputri12 · CC BY 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Anyaman_Tikar_Purun.jpg',
+      },
+      {
+        displayName: 'Ezagren · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Pasar_Kerajinan_Amuntai_001.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal', 'Spot foto utama'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJ62zk9oM55S0RnkwTW6GcNnQ',
     kecamatanId: 'amuntai-selatan',
     kecamatanName: 'Amuntai Selatan',
     villageLabel: 'Desa Banyu Hirang',
@@ -550,21 +680,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.421395, lng: 115.260619},
     category: 'wisata',
     subCategory: 'Budaya & Kerajinan',
-    primaryTypeDisplayName: 'Budaya & Kerajinan · Google Maps',
+    primaryTypeDisplayName: 'Budaya & Kerajinan',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Pusat oleh-oleh dan aneka kue tradisional khas Banjar (wadai Banjar) yang legendaris di kawasan pasar Kota Amuntai.',
     openingHoursSummary: 'Senin–Minggu, 06.00–17.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.00–17.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJMf3zPfE55S0RG5eM37NT_4o&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJMf3zPfE55S0RG5eM37NT_4o&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJMf3zPfE55S0RG5eM37NT_4o&index=1&maxWidth=900',
+    photoUrl: '/images/places/wadai-banjar.jpg',
+    photoUrls: ['/images/places/wadai-banjar.jpg', '/images/places/pasar-kerajinan-2.jpg'],
+    photoAttribution: {
+      displayName: 'Astari28 · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Aneka_Kudapan_Banjar.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Astari28 · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Aneka_Kudapan_Banjar.jpg',
+      },
+      {
+        displayName: 'Ezagren · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Pasar_Kerajinan_Amuntai_002.jpg',
+      },
     ],
     facilityHighlights: ['Kantin / UMKM lokal', 'Area parkir gratis'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJMf3zPfE55S0RG5eM37NT_4o',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Antasari',
@@ -576,21 +716,39 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.418389, lng: 115.255942},
     category: 'wisata',
     subCategory: 'Budaya & Kerajinan',
-    primaryTypeDisplayName: 'Budaya & Kerajinan · Google Maps',
+    primaryTypeDisplayName: 'Budaya & Kerajinan',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Pasar pagi unik tempat bertemunya perajin dan pembeli produk anyaman tradisional khas warga Hulu Sungai Utara sejak dini hari.',
     openingHoursSummary: 'Senin–Minggu, 04.30–11.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 04.30–11.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJ_3wkius45S0R5Sew7gaQogI&index=0&maxWidth=900',
+    photoUrl: '/images/places/pasar-kerajinan-1.jpg',
     photoUrls: [
-      '/api/places/google-photo?placeId=ChIJ_3wkius45S0R5Sew7gaQogI&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJ_3wkius45S0R5Sew7gaQogI&index=1&maxWidth=900',
+      '/images/places/pasar-kerajinan-1.jpg',
+      '/images/places/pasar-kerajinan-2.jpg',
+      '/images/places/anyaman-purun.jpg',
+    ],
+    photoAttribution: {
+      displayName: 'Ezagren · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Pasar_Kerajinan_Amuntai_001.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ezagren · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Pasar_Kerajinan_Amuntai_001.jpg',
+      },
+      {
+        displayName: 'Ezagren · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Pasar_Kerajinan_Amuntai_002.jpg',
+      },
+      {
+        displayName: 'Diranputri12 · CC BY 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Anyaman_Tikar_Purun.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJ_3wkius45S0R5Sew7gaQogI',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
@@ -602,21 +760,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.418875, lng: 115.256495},
     category: 'wisata',
     subCategory: 'Taman & Rekreasi Kota',
-    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Taman kota yang asri dan nyaman di pusat Amuntai Tengah dengan area bermain anak, bangku santai, dan pepohonan rindang.',
     openingHoursSummary: 'Senin–Minggu, 06.00–22.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.00–22.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJsRqMbOc55S0RenH77Do2DoM&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJsRqMbOc55S0RenH77Do2DoM&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJsRqMbOc55S0RenH77Do2DoM&index=1&maxWidth=900',
+    photoUrl: '/images/places/taman-junjung-buih.jpg',
+    photoUrls: ['/images/places/taman-junjung-buih.jpg', '/images/places/siring-amuntai-1.jpg'],
+    photoAttribution: {
+      displayName: 'Ezagren · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Taman_Putri_Junjung_Buih_Amuntai.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ezagren · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Taman_Putri_Junjung_Buih_Amuntai.jpg',
+      },
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Siring_Kota_Amuntai.jpg',
+      },
     ],
     facilityHighlights: ['Gazebo & tempat duduk', 'Kantin / UMKM lokal', 'Spot foto utama'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJsRqMbOc55S0RenH77Do2DoM',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
@@ -628,21 +796,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.41996, lng: 115.252948},
     category: 'wisata',
     subCategory: 'Taman & Rekreasi Kota',
-    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Patung ikonik maskot daerah Kabupaten Hulu Sungai Utara yang berdiri di persimpangan strategis pusat Kota Amuntai.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJ9xGubuk45S0R_1H0Ykssu_A&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJ9xGubuk45S0R_1H0Ykssu_A&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJ9xGubuk45S0R_1H0Ykssu_A&index=1&maxWidth=900',
+    photoUrl: '/images/places/itik-alabio-monumen.jpg',
+    photoUrls: ['/images/places/itik-alabio-monumen.jpg', '/images/places/itik-alabio-1.jpg'],
+    photoAttribution: {
+      displayName: 'Ezagren · CC BY-SA 3.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Itik_Alabio_Amuntai_Monument.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ezagren · CC BY-SA 3.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Itik_Alabio_Amuntai_Monument.jpg',
+      },
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Tugu_Itik_Alabio_Amuntai_001.jpg',
+      },
     ],
     facilityHighlights: ['Spot foto utama', 'Kantin / UMKM lokal'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJ9xGubuk45S0R_1H0Ykssu_A',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
@@ -654,21 +832,39 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.419525, lng: 115.252676},
     category: 'wisata',
     subCategory: 'Taman & Rekreasi Kota',
-    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Area rekreasi tepian Sungai Nagara dekat Jembatan Paliwara yang ramai saat senja dan menjadi lokasi lomba perahu naga daerah.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJcYW2auk45S0RwiLjEUp1ppw&index=0&maxWidth=900',
+    photoUrl: '/images/places/siring-amuntai-1.jpg',
     photoUrls: [
-      '/api/places/google-photo?placeId=ChIJcYW2auk45S0RwiLjEUp1ppw&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJcYW2auk45S0RwiLjEUp1ppw&index=1&maxWidth=900',
+      '/images/places/siring-amuntai-1.jpg',
+      '/images/places/siring-amuntai-2.jpg',
+      '/images/places/jembatan-paliwara.jpg',
+    ],
+    photoAttribution: {
+      displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Siring_Kota_Amuntai.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Siring_Kota_Amuntai.jpg',
+      },
+      {
+        displayName: 'Ezagren (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Siring_Tepi_Sungai_Negara,_Amuntai.jpg',
+      },
+      {
+        displayName: 'Ezagren (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Jembatan_Paliwara.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal', 'Spot foto utama'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJcYW2auk45S0RwiLjEUp1ppw',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
@@ -680,21 +876,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.415382, lng: 115.248733},
     category: 'wisata',
     subCategory: 'Taman & Rekreasi Kota',
-    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Ruang terbuka hijau kota di kawasan Sungai Malang untuk berjalan santai, berolahraga ringan, dan menikmati udara sejuk pepohonan.',
     openingHoursSummary: 'Senin–Minggu, 06.00–18.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.00–18.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJMbqDju845S0Rny5AKfbTcfI&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJMbqDju845S0Rny5AKfbTcfI&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJMbqDju845S0Rny5AKfbTcfI&index=1&maxWidth=900',
+    photoUrl: '/images/places/hutan-kota.jpg',
+    photoUrls: ['/images/places/hutan-kota.jpg', '/images/places/taman-junjung-buih.jpg'],
+    photoAttribution: {
+      displayName: 'Aswandi12345 · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Taman_hutan_lindung.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Aswandi12345 · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Taman_hutan_lindung.jpg',
+      },
+      {
+        displayName: 'Ezagren · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Taman_Putri_Junjung_Buih_Amuntai.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Gazebo & tempat duduk'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJMbqDju845S0Rny5AKfbTcfI',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Sungai Malang',
@@ -706,21 +912,31 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.41816, lng: 115.254624},
     category: 'wisata',
     subCategory: 'Taman & Rekreasi Kota',
-    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Tempat bersejarah berupa tugu monumen perjuangan rakyat Hulu Sungai Utara di pusat Kota Amuntai.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJ5U-CA-w45S0RoixfHrQt8yY&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJ5U-CA-w45S0RoixfHrQt8yY&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJ5U-CA-w45S0RoixfHrQt8yY&index=1&maxWidth=900',
+    photoUrl: '/images/places/monumen-perjuangan.jpg',
+    photoUrls: ['/images/places/monumen-perjuangan.jpg', '/images/places/taman-junjung-buih.jpg'],
+    photoAttribution: {
+      displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Tugu_Sholawat_Amuntai.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Tugu_Sholawat_Amuntai.jpg',
+      },
+      {
+        displayName: 'Ezagren · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Taman_Putri_Junjung_Buih_Amuntai.jpg',
+      },
     ],
     facilityHighlights: ['Spot foto utama', 'Akses ramah kursi roda'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJ5U-CA-w45S0RoixfHrQt8yY',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
@@ -732,21 +948,27 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
     location: {lat: -2.427272, lng: 115.263782},
     category: 'wisata',
     subCategory: 'Taman & Rekreasi Kota',
-    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
       'Wahana rekreasi air dan kolam renang keluarga di kawasan Stadion Karias, Desa Sungai Karias, Amuntai Tengah.',
     openingHoursSummary: 'Selasa–Minggu, 07.30–17.00 WITA',
     weekdayDescriptions: ['Selasa–Minggu: 07.30–17.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=0&maxWidth=900',
-    photoUrls: [
-      '/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=0&maxWidth=900',
-      '/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=1&maxWidth=900',
+    photoUrl: '/images/places/kolam-renang.jpg',
+    photoUrls: ['/images/places/kolam-renang.jpg'],
+    photoAttribution: {
+      displayName: 'CEphoto, Uwe Aranas · CC BY-SA 3.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:KotaKinabalu_Sabah_Likas-Sports-Complex-Swimming-Pool-03.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'CEphoto, Uwe Aranas · CC BY-SA 3.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:KotaKinabalu_Sabah_Likas-Sports-Complex-Swimming-Pool-03.jpg',
+      },
     ],
     facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Kantin / UMKM lokal'],
     cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJU_1tMrk45S0RRfjz3vZQMXU',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Desa Sungai Karias',
@@ -765,12 +987,25 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah pengelolaan Disporapar HSU; stadion utama Kabupaten Hulu Sungai Utara yang dilengkapi lapangan sepak bola rumput serta lintasan atletik standar.',
     openingHoursSummary: 'Senin–Minggu, 05.30–18.30 WITA',
     weekdayDescriptions: ['Senin–Minggu: 05.30–18.30 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJ7d-9xL445S0RPLwgOKZ_gUs&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJ7d-9xL445S0RPLwgOKZ_gUs&index=0&maxWidth=900'],
+    photoUrl: '/images/places/stadion-bola.jpg',
+    photoUrls: ['/images/places/stadion-bola.jpg', '/images/places/running-track.jpg'],
+    photoAttribution: {
+      displayName: 'Jie73 · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Lapangan_Bola_Kondangsari.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Jie73 · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Lapangan_Bola_Kondangsari.jpg',
+      },
+      {
+        displayName: 'elfgoh. · CC BY-SA 2.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Running_track_of_Bedok_Stadium,_Singapore_-_20110501.jpg',
+      },
+    ],
     facilityHighlights: ['Disporapar HSU', 'Lapangan sepak bola rumput', 'Lintasan atletik standar', 'Tribun penonton'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJ7d-9xL445S0RPLwgOKZ_gUs',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Desa Sungai Karias',
@@ -788,12 +1023,21 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah pengelolaan Disporapar HSU; sarana olahraga air dengan kolam lomba berstandar dan kolam renang khusus anak di Kompleks Karias.',
     openingHoursSummary: 'Selasa–Minggu, 07.30–17.00 WITA',
     weekdayDescriptions: ['Selasa–Minggu: 07.30–17.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=0&maxWidth=900'],
+    photoUrl: '/images/places/kolam-renang.jpg',
+    photoUrls: ['/images/places/kolam-renang.jpg'],
+    photoAttribution: {
+      displayName: 'CEphoto, Uwe Aranas · CC BY-SA 3.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:KotaKinabalu_Sabah_Likas-Sports-Complex-Swimming-Pool-03.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'CEphoto, Uwe Aranas · CC BY-SA 3.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:KotaKinabalu_Sabah_Likas-Sports-Complex-Swimming-Pool-03.jpg',
+      },
+    ],
     facilityHighlights: ['Disporapar HSU', 'Kolam lomba standar', 'Kolam anak', 'Toilet & ruang ganti'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJU_1tMrk45S0RRfjz3vZQMXU',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Desa Sungai Karias',
@@ -811,12 +1055,21 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah pengelolaan Disporapar HSU; gelanggang olahraga indoor untuk cabang bulu tangkis, bola basket, bola voli, futsal, dan tenis meja.',
     openingHoursSummary: 'Senin–Minggu, 07.00–22.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 07.00–22.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJrWLt5b445S0RAHOaaN7QVqA&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJrWLt5b445S0RAHOaaN7QVqA&index=0&maxWidth=900'],
+    photoUrl: '/images/places/gor-indoor.jpg',
+    photoUrls: ['/images/places/gor-indoor.jpg', '/src/assets/images/event_turnamen_gor_1796264324854.jpg'],
+    photoAttribution: {
+      displayName: "The President's Office · CC BY 4.0 (Wikimedia Commons)",
+      uri: 'https://commons.wikimedia.org/wiki/File:2025-08-20_AA._Thoddoo_indoor_badminton_court_construction_commencement_ceremony_(1).jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: "The President's Office · CC BY 4.0 (Wikimedia Commons)",
+        uri: 'https://commons.wikimedia.org/wiki/File:2025-08-20_AA._Thoddoo_indoor_badminton_court_construction_commencement_ceremony_(1).jpg',
+      },
+    ],
     facilityHighlights: ['Disporapar HSU', 'Bulu tangkis & basket', 'Voli, futsal & tenis meja', 'Penerangan malam'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJrWLt5b445S0RAHOaaN7QVqA',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Desa Sungai Karias',
@@ -834,12 +1087,11 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah Disporapar HSU dan dikelola bersama Perbakin HSU sebagai fasilitas latihan dan kejuaraan cabang olahraga menembak.',
     openingHoursSummary: 'Sesuai jadwal latihan Perbakin HSU',
     weekdayDescriptions: ['Senin–Minggu: Sesuai jadwal pembinaan Perbakin HSU'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJz_wFVcA55S0RiVnLVrqDwAQ&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJz_wFVcA55S0RiVnLVrqDwAQ&index=0&maxWidth=900'],
+    photoUrl: '/src/assets/images/event_turnamen_gor_1796264324854.jpg',
+    photoUrls: ['/src/assets/images/event_turnamen_gor_1796264324854.jpg'],
     facilityHighlights: ['Disporapar & Perbakin HSU', 'Arena latihan menembak', 'Area parkir gratis'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJz_wFVcA55S0RiVnLVrqDwAQ',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Desa Sungai Karias',
@@ -857,12 +1109,21 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah pengelolaan Disporapar HSU; arena khusus sepak takraw di kawasan Kompleks Olahraga Karias Amuntai Tengah.',
     openingHoursSummary: 'Senin–Minggu, 06.00–21.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.00–21.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJlX0S8L445S0RgVVLSTZq5nc&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJlX0S8L445S0RgVVLSTZq5nc&index=0&maxWidth=900'],
+    photoUrl: '/images/places/sepak-takraw.jpg',
+    photoUrls: ['/images/places/sepak-takraw.jpg'],
+    photoAttribution: {
+      displayName: 'Robertpollai · CC BY 3.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Sepak_Takraw_Bangkok.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Robertpollai · CC BY 3.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Sepak_Takraw_Bangkok.jpg',
+      },
+    ],
     facilityHighlights: ['Disporapar HSU', 'Arena sepak takraw', 'Kompleks Olahraga Karias'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJlX0S8L445S0RgVVLSTZq5nc',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Desa Sungai Karias',
@@ -880,12 +1141,21 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah pengelolaan Disporapar HSU; lintasan lari dan jalur kebugaran masyarakat yang mengelilingi Kompleks Olahraga Karias.',
     openingHoursSummary: 'Senin–Minggu, 05.30–18.30 WITA',
     weekdayDescriptions: ['Senin–Minggu: 05.30–18.30 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJqR-n7r445S0RvPn8OTBJs9c&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJqR-n7r445S0RvPn8OTBJs9c&index=0&maxWidth=900'],
+    photoUrl: '/images/places/running-track.jpg',
+    photoUrls: ['/images/places/running-track.jpg', '/src/assets/images/event_lari_pagi_1796264323485.jpg'],
+    photoAttribution: {
+      displayName: 'elfgoh. · CC BY-SA 2.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Running_track_of_Bedok_Stadium,_Singapore_-_20110501.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'elfgoh. · CC BY-SA 2.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Running_track_of_Bedok_Stadium,_Singapore_-_20110501.jpg',
+      },
+    ],
     facilityHighlights: ['Disporapar HSU', 'Lintasan lari / jogging', 'Area parkir gratis'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJqR-n7r445S0RvPn8OTBJs9c',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Desa Sungai Karias',
@@ -903,12 +1173,15 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah pengelolaan Disporapar HSU; lapangan serbaguna di pusat kota Amuntai dilengkapi alat olahraga luar ruang untuk aktivitas kebugaran warga.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJV_n2X7Y55S0RhIPcFR52EVU&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJV_n2X7Y55S0RhIPcFR52EVU&index=0&maxWidth=900'],
+    photoUrl: '/src/assets/images/event_lari_pagi_1796264323485.jpg',
+    photoUrls: ['/src/assets/images/event_lari_pagi_1796264323485.jpg', '/images/places/taman-junjung-buih.jpg'],
+    photoAttribution: {
+      displayName: 'Dokumentasi Jelajah HSU & Ezagren (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Taman_Putri_Junjung_Buih_Amuntai.jpg',
+    },
     facilityHighlights: ['Disporapar HSU', 'Alat olahraga luar ruang', 'Lintasan lari / jogging', 'Penerangan malam'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJV_n2X7Y55S0RhIPcFR52EVU',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
@@ -926,12 +1199,21 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah pengelolaan Disporapar HSU; fasilitas lapangan tenis permukaan keras (hard court) di dekat Kompleks Perkantoran Daerah Amuntai.',
     openingHoursSummary: 'Senin–Minggu, 06.00–21.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.00–21.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJ44XFrO445S0RT9dXt9vCdt4&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJ44XFrO445S0RT9dXt9vCdt4&index=0&maxWidth=900'],
+    photoUrl: '/images/places/lapangan-tenis.jpg',
+    photoUrls: ['/images/places/lapangan-tenis.jpg'],
+    photoAttribution: {
+      displayName: 'Sebastian Ballard · CC BY-SA 2.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Hard_Tennis_Courts_-_geograph.org.uk_-_843774.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Sebastian Ballard · CC BY-SA 2.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Hard_Tennis_Courts_-_geograph.org.uk_-_843774.jpg',
+      },
+    ],
     facilityHighlights: ['Disporapar HSU', 'Lapangan hard court', 'Penerangan malam'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJ44XFrO445S0RT9dXt9vCdt4',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
@@ -949,12 +1231,21 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah pengelolaan Disporapar HSU; lapangan olahraga Kecamatan Sungai Pandan yang tengah dalam pembenahan sebagai calon venue Porprov 2029.',
     openingHoursSummary: 'Senin–Minggu, 06.00–18.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.00–18.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJt0fN1pI-5S0RVsXGMwLRYkE&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJt0fN1pI-5S0RVsXGMwLRYkE&index=0&maxWidth=900'],
+    photoUrl: '/images/places/stadion-bola.jpg',
+    photoUrls: ['/images/places/stadion-bola.jpg'],
+    photoAttribution: {
+      displayName: 'Jie73 · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Lapangan_Bola_Kondangsari.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Jie73 · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Lapangan_Bola_Kondangsari.jpg',
+      },
+    ],
     facilityHighlights: ['Disporapar HSU', 'Calon venue Porprov 2029', 'Dalam tahap pembenahan'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJt0fN1pI-5S0RVsXGMwLRYkE',
     kecamatanId: 'sungai-pandan',
     kecamatanName: 'Sungai Pandan',
     villageLabel: 'Desa Sungai Pandan Tengah',
@@ -972,12 +1263,21 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Di bawah pengelolaan Disporapar HSU; lapangan sepak bola di Kecamatan Haur Gading dalam tahap pembangunan sebagai calon venue Porprov 2029.',
     openingHoursSummary: 'Senin–Minggu, 06.00–18.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.00–18.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJS5B7mTo55S0RtZiJ2-TLbCY&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJS5B7mTo55S0RtZiJ2-TLbCY&index=0&maxWidth=900'],
+    photoUrl: '/images/places/stadion-bola.jpg',
+    photoUrls: ['/images/places/stadion-bola.jpg'],
+    photoAttribution: {
+      displayName: 'Jie73 · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Lapangan_Bola_Kondangsari.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Jie73 · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Lapangan_Bola_Kondangsari.jpg',
+      },
+    ],
     facilityHighlights: ['Disporapar HSU', 'Calon venue Porprov 2029', 'Tahap pembangunan'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJS5B7mTo55S0RtZiJ2-TLbCY',
     kecamatanId: 'haur-gading',
     kecamatanName: 'Haur Gading',
     villageLabel: 'Desa Palimbangan Sari',
@@ -995,12 +1295,25 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
       'Kawasan ruang publik dan rekreasi terbuka di Desa Tayur (bukan fasilitas golf formal) yang berdekatan dengan destinasi alam Danau Biru Tabur.',
     openingHoursSummary: 'Senin–Minggu, 07.00–18.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 07.00–18.00 WITA'],
-    photoUrl: '/api/places/google-photo?placeId=ChIJpSYf-ThI5S0RbStuN9H9GJ4&index=0&maxWidth=900',
-    photoUrls: ['/api/places/google-photo?placeId=ChIJpSYf-ThI5S0RbStuN9H9GJ4&index=0&maxWidth=900'],
+    photoUrl: '/images/places/danau-kalimantan.jpg',
+    photoUrls: ['/images/places/danau-kalimantan.jpg', '/images/places/hutan-kota.jpg'],
+    photoAttribution: {
+      displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+      uri: 'https://commons.wikimedia.org/wiki/File:Danau_Malawen.jpg',
+    },
+    photoAttributions: [
+      {
+        displayName: 'Ilham Mufti Laksono · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Danau_Malawen.jpg',
+      },
+      {
+        displayName: 'Aswandi12345 · CC BY-SA 4.0 (Wikimedia Commons)',
+        uri: 'https://commons.wikimedia.org/wiki/File:Taman_hutan_lindung.jpg',
+      },
+    ],
     facilityHighlights: ['Ruang publik / wisata', 'Dekat Danau Biru Tabur', 'Area parkir terbuka'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    googlePlaceId: 'ChIJpSYf-ThI5S0RbStuN9H9GJ4',
     kecamatanId: 'amuntai-utara',
     kecamatanName: 'Amuntai Utara',
     villageLabel: 'Desa Tayur',
@@ -1033,7 +1346,7 @@ function ensureDataFiles(): void {
             existing.some(
               (item) =>
                 item.id === seed.id &&
-                item.googlePlaceId === seed.googlePlaceId &&
+                item.photoUrl === seed.photoUrl &&
                 item.subCategory === seed.subCategory
             )
           );
@@ -1468,11 +1781,12 @@ function sanitizePlacePhotoUrl(raw: unknown): string {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (/^(\/api\/media\/|\/src\/assets\/images\/)[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp)$/i.test(trimmed)) {
+  if (
+    /^(\/api\/media\/|\/images\/places\/|\/src\/assets\/images\/)[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp)$/i.test(
+      trimmed
+    )
+  ) {
     return trimmed.slice(0, 800);
-  }
-  if (/^\/api\/places\/google-photo\?placeId=[A-Za-z0-9_-]{10,140}(?:&index=\d+)?(?:&maxWidth=\d+)?$/i.test(trimmed)) {
-    return trimmed.slice(0, 400);
   }
   const validatedDataImg = validateSafeLocalEventImage(trimmed);
   if (validatedDataImg?.startsWith('data:image/')) {
@@ -1525,10 +1839,6 @@ function buildPlaceRecordFromInput(
     typeof body.nationalPhoneNumber === 'string' ? body.nationalPhoneNumber.trim().slice(0, 30) : '';
   const websiteUri = sanitizeSafePlaceUrl(body.websiteUri, 400);
   const photoUrl = sanitizePlacePhotoUrl(body.photoUrl);
-  const googlePlaceId =
-    typeof body.googlePlaceId === 'string' && /^[A-Za-z0-9_-]{10,140}$/.test(body.googlePlaceId.trim())
-      ? body.googlePlaceId.trim()
-      : undefined;
   const facilityHighlights = Array.isArray(body.facilityHighlights)
     ? body.facilityHighlights
         .filter((f): f is string => typeof f === 'string' && f.trim().length > 0)
@@ -1557,7 +1867,6 @@ function buildPlaceRecordFromInput(
       facilityHighlights: facilityHighlights.length > 0 ? facilityHighlights : undefined,
       cachedAt: new Date().toISOString(),
       isAdminManaged: true,
-      googlePlaceId,
       kecamatanId,
       kecamatanName,
       villageLabel: villageLabel || undefined,
@@ -1572,107 +1881,6 @@ interface OsmDiscoveryCacheEntry {
 }
 
 const osmDiscoveryCache = new Map<string, OsmDiscoveryCacheEntry>();
-
-interface GooglePlaceEnrichmentEntry {
-  expiresAt: number;
-  rating?: number;
-  userRatingCount?: number;
-  googleMapsUri?: string;
-  weekdayDescriptions?: string[];
-  isOpenNow?: boolean | null;
-  photos: Array<{
-    name: string;
-    attribution?: {displayName: string; uri?: string};
-  }>;
-}
-
-const googlePlaceDetailsCache = new Map<string, GooglePlaceEnrichmentEntry>();
-
-function getGoogleMapsServerKey(): string {
-  return (process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY || '').trim();
-}
-
-async function resolveGooglePlaceDetails(
-  googlePlaceId: string
-): Promise<GooglePlaceEnrichmentEntry | null> {
-  if (!/^[A-Za-z0-9_-]{10,140}$/.test(googlePlaceId)) return null;
-  const now = Date.now();
-  const cached = googlePlaceDetailsCache.get(googlePlaceId);
-  if (cached && cached.expiresAt > now) {
-    return cached;
-  }
-  const apiKey = getGoogleMapsServerKey();
-  if (!apiKey) return null;
-
-  try {
-    const resp = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(googlePlaceId)}`, {
-      method: 'GET',
-      signal: AbortSignal.timeout(4500),
-      headers: {
-        'X-Goog-Api-Key': apiKey,
-        'X-Goog-FieldMask': 'id,rating,userRatingCount,googleMapsUri,regularOpeningHours,photos',
-        'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio',
-      },
-    });
-    if (!resp.ok) return null;
-    const data = (await resp.json()) as {
-      rating?: number;
-      userRatingCount?: number;
-      googleMapsUri?: string;
-      regularOpeningHours?: {
-        openNow?: boolean;
-        weekdayDescriptions?: string[];
-      };
-      photos?: Array<{
-        name?: string;
-        authorAttributions?: Array<{displayName?: string; uri?: string}>;
-      }>;
-    };
-
-    const photos = (data.photos ?? [])
-      .filter((p): p is {name: string; authorAttributions?: Array<{displayName?: string; uri?: string}>} =>
-        Boolean(p?.name && /^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_-]+$/.test(p.name))
-      )
-      .slice(0, 5)
-      .map((p) => {
-        const attr = p.authorAttributions?.[0];
-        const rawUri = attr?.uri ? (attr.uri.startsWith('//') ? `https:${attr.uri}` : attr.uri) : undefined;
-        return {
-          name: p.name,
-          attribution: attr?.displayName
-            ? {
-                displayName: attr.displayName.slice(0, 100),
-                uri: sanitizeSafePlaceUrl(rawUri, 300) || undefined,
-              }
-            : undefined,
-        };
-      });
-
-    const entry: GooglePlaceEnrichmentEntry = {
-      expiresAt: now + 15 * 60 * 1000,
-      rating: typeof data.rating === 'number' ? data.rating : undefined,
-      userRatingCount: typeof data.userRatingCount === 'number' ? data.userRatingCount : undefined,
-      googleMapsUri: sanitizeSafePlaceUrl(data.googleMapsUri, 400) || undefined,
-      weekdayDescriptions: Array.isArray(data.regularOpeningHours?.weekdayDescriptions)
-        ? data.regularOpeningHours.weekdayDescriptions.slice(0, 7)
-        : undefined,
-      isOpenNow:
-        typeof data.regularOpeningHours?.openNow === 'boolean'
-          ? data.regularOpeningHours.openNow
-          : null,
-      photos,
-    };
-
-    if (googlePlaceDetailsCache.size >= 120) {
-      const oldest = googlePlaceDetailsCache.keys().next().value;
-      if (oldest) googlePlaceDetailsCache.delete(oldest);
-    }
-    googlePlaceDetailsCache.set(googlePlaceId, entry);
-    return entry;
-  } catch {
-    return null;
-  }
-}
 
 function inferSubCategoryFromOsmTags(
   mode: 'wisata' | 'olahraga',
@@ -1760,15 +1968,6 @@ export function createApiApp(): express.Express {
     res.json({ok: true, timestamp: new Date().toISOString(), serverless: IS_SERVERLESS});
   });
 
-  app.get('/api/client-config', (_req: Request, res: Response) => {
-    const mapsApiKey = (
-      process.env.VITE_GOOGLE_MAPS_API_KEY ||
-      process.env.GOOGLE_MAPS_API_KEY ||
-      ''
-    ).trim();
-    res.json({mapsApiKey});
-  });
-
   app.get('/api/places', (req: Request, res: Response) => {
     const category =
       req.query.category === 'wisata' || req.query.category === 'olahraga'
@@ -1804,11 +2003,7 @@ export function createApiApp(): express.Express {
     const existing = readJson<StoredPlaceRecord[]>(PLACES_FILE, INITIAL_PLACES);
     const idx = existing.findIndex((p) => p.id === safeId);
     if (idx >= 0) {
-      const prev = existing[idx];
-      existing[idx] = {
-        ...parsed.place,
-        googlePlaceId: parsed.place.googlePlaceId ?? prev.googlePlaceId,
-      };
+      existing[idx] = parsed.place;
     } else {
       existing.unshift(parsed.place);
     }
@@ -1827,108 +2022,6 @@ export function createApiApp(): express.Express {
     }
     writeJson(PLACES_FILE, next);
     res.json({deleted: true, id: safeId});
-  });
-
-  app.get('/api/places/google-enrich', async (req: Request, res: Response) => {
-    const rawIds = typeof req.query.placeIds === 'string' ? req.query.placeIds : '';
-    const uniqueIds = Array.from(
-      new Set(
-        rawIds
-          .split(',')
-          .map((s) => s.trim())
-          .filter((s) => /^[A-Za-z0-9_-]{10,140}$/.test(s))
-      )
-    ).slice(0, 36);
-
-    if (uniqueIds.length === 0 || !getGoogleMapsServerKey()) {
-      res.json({items: {}});
-      return;
-    }
-
-    const items: Record<
-      string,
-      {
-        rating?: number;
-        userRatingCount?: number;
-        googleMapsUri?: string;
-        weekdayDescriptions?: string[];
-        isOpenNow?: boolean | null;
-        photos: Array<{
-          url: string;
-          attribution?: {displayName: string; uri?: string};
-        }>;
-      }
-    > = {};
-
-    await Promise.all(
-      uniqueIds.map(async (placeId) => {
-        const entry = await resolveGooglePlaceDetails(placeId);
-        if (!entry) return;
-        items[placeId] = {
-          rating: entry.rating,
-          userRatingCount: entry.userRatingCount,
-          googleMapsUri: entry.googleMapsUri,
-          weekdayDescriptions: entry.weekdayDescriptions,
-          isOpenNow: entry.isOpenNow,
-          photos: entry.photos.map((p, index) => ({
-            url: `/api/places/google-photo?placeId=${encodeURIComponent(placeId)}&index=${index}&maxWidth=900`,
-            attribution: p.attribution,
-          })),
-        };
-      })
-    );
-
-    res.json({items});
-  });
-
-  app.get('/api/places/google-photo', async (req: Request, res: Response) => {
-    const placeId = typeof req.query.placeId === 'string' ? req.query.placeId.trim() : '';
-    const indexNum = Number(req.query.index ?? 0);
-    const maxWidthNum = Number(req.query.maxWidth ?? 900);
-    const index = Number.isInteger(indexNum) && indexNum >= 0 && indexNum <= 5 ? indexNum : 0;
-    const maxWidth = Number.isFinite(maxWidthNum)
-      ? Math.max(200, Math.min(1200, Math.round(maxWidthNum)))
-      : 900;
-
-    if (!/^[A-Za-z0-9_-]{10,140}$/.test(placeId)) {
-      res.status(400).send('Invalid placeId');
-      return;
-    }
-    const apiKey = getGoogleMapsServerKey();
-    if (!apiKey) {
-      res.status(404).send('Maps key unavailable');
-      return;
-    }
-
-    const details = await resolveGooglePlaceDetails(placeId);
-    const targetPhoto = details?.photos?.[index];
-    if (!targetPhoto?.name) {
-      res.status(404).send('Photo not found');
-      return;
-    }
-
-    try {
-      const mediaUrl = `https://places.googleapis.com/v1/${targetPhoto.name}/media?maxWidthPx=${maxWidth}&key=${encodeURIComponent(apiKey)}`;
-      const mediaRes = await fetch(mediaUrl, {
-        method: 'GET',
-        signal: AbortSignal.timeout(5500),
-      });
-      if (!mediaRes.ok) {
-        res.status(404).send('Photo fetch failed');
-        return;
-      }
-      const ctype = (mediaRes.headers.get('content-type') ?? 'image/jpeg').split(';')[0];
-      if (!ctype.startsWith('image/')) {
-        res.status(404).send('Invalid media type');
-        return;
-      }
-      const buf = Buffer.from(await mediaRes.arrayBuffer());
-      res.setHeader('Content-Type', ctype);
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.send(buf);
-    } catch {
-      res.status(502).send('Photo upstream error');
-    }
   });
 
   app.get('/api/places/discover', async (req: Request, res: Response) => {

@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import L from 'leaflet';
 import type {CachedPlace, LatLngPoint} from '../types';
+import {buildGoogleMapsSearchUrl} from './GoogleMapView';
 
 export interface LeafletMapViewProps {
   center: LatLngPoint;
@@ -75,31 +76,66 @@ function createUserDotIcon(): L.DivIcon {
 
 function buildPopupElement(place: CachedPlace, onRoute?: (place: CachedPlace) => void): HTMLElement {
   const container = document.createElement('div');
-  container.className = 'min-w-[180px] max-w-[240px] p-0.5 text-slate-900 font-sans';
+  container.className = 'min-w-[205px] max-w-[255px] p-0.5 text-slate-900 font-sans';
+
+  const thumbUrl = place.photoUrl || place.photoUrls?.[0];
+  if (thumbUrl) {
+    const imgWrap = document.createElement('div');
+    imgWrap.className = 'mb-2 aspect-[16/9] w-full overflow-hidden rounded-lg bg-slate-100';
+    const imgEl = document.createElement('img');
+    imgEl.src = thumbUrl;
+    imgEl.alt = place.name;
+    imgEl.referrerPolicy = 'no-referrer';
+    imgEl.className = 'h-full w-full object-cover';
+    imgEl.addEventListener('error', () => {
+      imgWrap.remove();
+    });
+    imgWrap.appendChild(imgEl);
+    container.appendChild(imgWrap);
+  }
+
+  const catEl = document.createElement('p');
+  catEl.className = 'text-[10px] font-semibold uppercase tracking-wide text-emerald-800';
+  catEl.textContent = place.subCategory;
+  container.appendChild(catEl);
 
   const titleEl = document.createElement('p');
-  titleEl.className = 'text-sm font-bold leading-snug text-slate-900';
+  titleEl.className = 'mt-0.5 text-sm font-bold leading-snug text-slate-900';
   titleEl.textContent = place.name;
   container.appendChild(titleEl);
 
   const addrEl = document.createElement('p');
-  addrEl.className = 'mt-1 text-xs text-slate-600 leading-relaxed';
+  addrEl.className = 'mt-1 text-xs text-slate-600 leading-relaxed line-clamp-2';
   addrEl.textContent = place.address;
   container.appendChild(addrEl);
+
+  const actionsEl = document.createElement('div');
+  actionsEl.className = 'mt-2 flex flex-wrap items-center gap-1.5';
 
   if (onRoute) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className =
-      'mt-2 inline-flex items-center gap-1 rounded-md bg-emerald-800 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-900 cursor-pointer';
+      'inline-flex items-center gap-1 rounded-md bg-emerald-800 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-900 cursor-pointer';
     btn.textContent = 'Arahkan ke Sini';
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       onRoute(place);
     });
-    container.appendChild(btn);
+    actionsEl.appendChild(btn);
   }
+
+  const gmapsLink = document.createElement('a');
+  gmapsLink.href = buildGoogleMapsSearchUrl(place.location, place.name, place.googleMapsUri);
+  gmapsLink.target = '_blank';
+  gmapsLink.rel = 'noopener noreferrer';
+  gmapsLink.className =
+    'inline-flex items-center rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50';
+  gmapsLink.textContent = 'Google Maps';
+  actionsEl.appendChild(gmapsLink);
+
+  container.appendChild(actionsEl);
 
   return container;
 }
