@@ -100,6 +100,7 @@ export interface StoredPlaceRecord {
   facilityHighlights?: string[];
   cachedAt: string;
   isAdminManaged: boolean;
+  googlePlaceId?: string;
   kecamatanId: string;
   kecamatanName: string;
   villageLabel?: string;
@@ -221,188 +222,606 @@ const INITIAL_EVENTS: PeriodicEvent[] = [
 const INITIAL_PLACES: StoredPlaceRecord[] = [
   {
     id: 'hsu-candi-agung',
-    name: 'Wisata Budaya Candi Agung Amuntai',
-    address: 'Jl. Negara Dipa, Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4265, lng: 115.2528},
+    name: 'Candi Agung & Museum Negara Dipa',
+    address: 'Jl. Batung Batulis, Sungai Malang, Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.41377, lng: 115.2483},
     category: 'wisata',
-    subCategory: 'Budaya & Sejarah',
-    primaryTypeDisplayName: 'Budaya & Sejarah · Terdaftar',
+    subCategory: 'Sejarah & Budaya',
+    primaryTypeDisplayName: 'Sejarah & Budaya · Google Maps',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Situs peninggalan sejarah Kerajaan Negara Dipa dari abad ke-14 yang menjadi ikon wisata budaya Kabupaten Hulu Sungai Utara beserta museum benda purbakala.',
+      'Peninggalan Kerajaan Negara Dipa abad ke-14; situs bersejarah paling ikonik di Kabupaten Hulu Sungai Utara beserta museum benda purbakala.',
     openingHoursSummary: 'Senin–Minggu, 08.00–17.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 08.00–17.00 WITA'],
-    photoUrl: '/src/assets/images/event_festival_budaya_1796264324463.jpg',
-    photoUrls: ['/src/assets/images/event_festival_budaya_1796264324463.jpg'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJ1UHHA_A45S0Rc4VI-Y1T51c&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJ1UHHA_A45S0Rc4VI-Y1T51c&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJ1UHHA_A45S0Rc4VI-Y1T51c&index=1&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJ1UHHA_A45S0Rc4VI-Y1T51c&index=2&maxWidth=900',
+    ],
     facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Mushola', 'Gazebo & tempat duduk'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
+    cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
+    googlePlaceId: 'ChIJ1UHHA_A45S0Rc4VI-Y1T51c',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Sungai Malang',
   },
   {
-    id: 'hsu-siring-amuntai',
-    name: 'Siring Kota Amuntai & Tugu Itik Alabio',
-    address: 'Jl. Basuki Rahmat, Kel. Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4176, lng: 115.2491},
+    id: 'hsu-masjid-attaqwa',
+    name: 'Masjid Raya At-Taqwa Amuntai',
+    address: 'Jl. Norman Umar, Murung Sari, Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.420313, lng: 115.254589},
     category: 'wisata',
-    subCategory: 'Alam & Taman',
-    primaryTypeDisplayName: 'Alam & Taman · Terdaftar',
+    subCategory: 'Sejarah & Budaya',
+    primaryTypeDisplayName: 'Sejarah & Budaya · Google Maps',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Ruang terbuka tepi Sungai Negara dengan pemandangan matahari terbenam, kuliner malam khas Banjar, serta ikon Tugu Itik Alabio di pusat Kota Amuntai.',
+      'Wisata religi utama dengan arsitektur megah dan menjadi landmark kebanggaan Kota Amuntai di Kabupaten Hulu Sungai Utara.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
-    photoUrl: '/src/assets/images/event_desa_wisata_1796264325324.jpg',
-    photoUrls: ['/src/assets/images/event_desa_wisata_1796264325324.jpg'],
-    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal', 'Spot foto utama'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
+    photoUrl: '/api/places/google-photo?placeId=ChIJO-8B0-s45S0RhkzhRIhFGPU&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJO-8B0-s45S0RhkzhRIhFGPU&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJO-8B0-s45S0RhkzhRIhFGPU&index=1&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJO-8B0-s45S0RhkzhRIhFGPU&index=2&maxWidth=900',
+    ],
+    facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Akses ramah kursi roda'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
+    googlePlaceId: 'ChIJO-8B0-s45S0RhkzhRIhFGPU',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
   },
   {
-    id: 'hsu-masjid-attaqwa',
-    name: 'Masjid Raya At-Taqwa Amuntai',
-    address: 'Jl. Norman Umar, Kel. Kebun Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4188, lng: 115.2499},
+    id: 'hsu-museum-rakyat',
+    name: 'Museum Rakyat HSU',
+    address: 'Kota Amuntai, Kel. Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.419442, lng: 115.253853},
     category: 'wisata',
-    subCategory: 'Budaya & Sejarah',
-    primaryTypeDisplayName: 'Wisata Religi · Terdaftar',
+    subCategory: 'Sejarah & Budaya',
+    primaryTypeDisplayName: 'Sejarah & Budaya · Google Maps',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Masjid bersejarah kebanggaan masyarakat Kota Amuntai dengan arsitektur megah dan halaman teduh di pusat kegiatan keagamaan Kabupaten HSU.',
+      'Koleksi kehidupan tradisional masyarakat Banjar dan arsip foto-foto lama perkembangan Kota Amuntai di Kabupaten Hulu Sungai Utara.',
+    openingHoursSummary: 'Senin–Sabtu, 08.00–16.00 WITA',
+    weekdayDescriptions: ['Senin–Sabtu: 08.00–16.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJX-GmYek45S0RLfXzmwidv9s&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJX-GmYek45S0RLfXzmwidv9s&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJX-GmYek45S0RLfXzmwidv9s&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Area parkir gratis', 'Spot foto utama', 'Toilet umum'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJX-GmYek45S0RLfXzmwidv9s',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Murung Sari',
+  },
+  {
+    id: 'hsu-mesjid-jami-sungai-banar',
+    name: 'Mesjid Jami Sungai Banar',
+    address: 'Desa Jarang Kuantan, Kec. Amuntai Selatan, Kab. Hulu Sungai Utara',
+    location: {lat: -2.43963, lng: 115.241326},
+    category: 'wisata',
+    subCategory: 'Sejarah & Budaya',
+    primaryTypeDisplayName: 'Sejarah & Budaya · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Masjid tua bersejarah di tepian Sungai Negara yang menyimpan nilai arsitektur dan sejarah dakwah Islam masyarakat Banjar di HSU.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
-    facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Akses ramah kursi roda'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
+    photoUrl: '/api/places/google-photo?placeId=ChIJxTAfl9Q45S0RCtJOQ0I5zUQ&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJxTAfl9Q45S0RCtJOQ0I5zUQ&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJxTAfl9Q45S0RCtJOQ0I5zUQ&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Mushola'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    kecamatanId: 'amuntai-tengah',
-    kecamatanName: 'Amuntai Tengah',
-    villageLabel: 'Kel. Kebun Sari',
+    googlePlaceId: 'ChIJxTAfl9Q45S0RCtJOQ0I5zUQ',
+    kecamatanId: 'amuntai-selatan',
+    kecamatanName: 'Amuntai Selatan',
+    villageLabel: 'Desa Jarang Kuantan',
   },
   {
-    id: 'hsu-taman-putri-junjung-buih',
-    name: 'Taman Putri Junjung Buih',
-    address: 'Kel. Paliwara, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4204, lng: 115.2478},
+    id: 'hsu-kerbau-rawa-paminggir',
+    name: 'Kerbau Rawa (Kalang Hadangan) Paminggir',
+    address: 'Kecamatan Paminggir, Kab. Hulu Sungai Utara',
+    location: {lat: -2.440285, lng: 115.013983},
     category: 'wisata',
-    subCategory: 'Rekreasi Keluarga',
-    primaryTypeDisplayName: 'Rekreasi Keluarga · Terdaftar',
+    subCategory: 'Wisata Alam & Rawa',
+    primaryTypeDisplayName: 'Wisata Alam & Rawa · Google Maps',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Taman rekreasi keluarga di jantung Kota Amuntai dengan area bermain anak, bangku taman, dan jalur jalan santai yang asri.',
-    openingHoursSummary: 'Senin–Minggu, 06.00–22.00 WITA',
-    weekdayDescriptions: ['Senin–Minggu: 06.00–22.00 WITA'],
-    facilityHighlights: ['Gazebo & tempat duduk', 'Kantin / UMKM lokal', 'Spot foto utama'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
-    isAdminManaged: true,
-    kecamatanId: 'amuntai-tengah',
-    kecamatanName: 'Amuntai Tengah',
-    villageLabel: 'Kel. Paliwara',
-  },
-  {
-    id: 'hsu-kerbau-rawa-danau-panggang',
-    name: 'Wisata Kerbau Rawa Danau Panggang',
-    address: 'Desa Danau Panggang, Kec. Danau Panggang, Kab. Hulu Sungai Utara',
-    location: {lat: -2.5152, lng: 115.0558},
-    category: 'wisata',
-    subCategory: 'Alam & Taman',
-    primaryTypeDisplayName: 'Ekowisata Rawa · Terdaftar',
-    businessStatus: 'OPERATIONAL',
-    editorialSummary:
-      'Ekowisata unik kawasan rawa pasang surut tempat ratusan kerbau rawa berenang menuju kandang terapung (kalang hadangan) setiap sore hari.',
+      'Melihat kawanan kerbau rawa yang hidup dan berenang di perairan rawa menuju kalang hadangan; pemandangan indah saat senja.',
     openingHoursSummary: 'Senin–Minggu, 07.00–18.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 07.00–18.00 WITA (Waktu terbaik 16.00 WITA)'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJofNYK7Ml5S0RoLIlyKeYq0g&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJofNYK7Ml5S0RoLIlyKeYq0g&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJofNYK7Ml5S0RoLIlyKeYq0g&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Dermaga / akses perahu', 'Spot foto utama', 'Kantin / UMKM lokal'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJofNYK7Ml5S0RoLIlyKeYq0g',
+    kecamatanId: 'paminggir',
+    kecamatanName: 'Paminggir',
+    villageLabel: 'Desa Bararawa',
+  },
+  {
+    id: 'hsu-beringin-pulau-damar',
+    name: 'Rute Beringin–Pulau Damar (Sunset Rawa)',
+    address: 'Desa Beringin–Desa Pulau Damar, Kec. Banjang, Kab. Hulu Sungai Utara',
+    location: {lat: -2.430041, lng: 115.34302},
+    category: 'wisata',
+    subCategory: 'Wisata Alam & Rawa',
+    primaryTypeDisplayName: 'Wisata Alam & Rawa · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Spot sunrise dan sunset dengan panorama hamparan rawa luas sepanjang jalur Desa Beringin menuju Pulau Damar di Kecamatan Banjang.',
+    openingHoursSummary: 'Buka 24 Jam',
+    weekdayDescriptions: ['Setiap Hari: Buka 24 Jam (Terbaik saat fajar & senja)'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJmcOXoDVB5S0RNVrb3HJEzTI&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJmcOXoDVB5S0RNVrb3HJEzTI&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJmcOXoDVB5S0RNVrb3HJEzTI&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Spot foto utama', 'Area parkir gratis'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJmcOXoDVB5S0RNVrb3HJEzTI',
+    kecamatanId: 'banjang',
+    kecamatanName: 'Banjang',
+    villageLabel: 'Desa Pulau Damar',
+  },
+  {
+    id: 'hsu-danau-caramin',
+    name: 'Danau Caramin',
+    address: 'Desa Pinang Habang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.526596, lng: 115.242268},
+    category: 'wisata',
+    subCategory: 'Wisata Alam & Rawa',
+    primaryTypeDisplayName: 'Wisata Alam & Rawa · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Danau alami yang tenang dengan pantulan air jernih dan suasana pedesaan asri untuk bersantai di Desa Pinang Habang.',
+    openingHoursSummary: 'Senin–Minggu, 06.00–18.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.00–18.00 WITA'],
     photoUrl: '/src/assets/images/event_desa_wisata_1796264325324.jpg',
     photoUrls: ['/src/assets/images/event_desa_wisata_1796264325324.jpg'],
-    facilityHighlights: ['Dermaga / akses perahu', 'Spot foto utama', 'Kantin / UMKM lokal'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
+    facilityHighlights: ['Spot foto utama', 'Area parkir gratis'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    kecamatanId: 'danau-panggang',
-    kecamatanName: 'Danau Panggang',
-    villageLabel: 'Desa Danau Panggang',
+    googlePlaceId: 'ChIJOTCDNHIV5S0RGCnyAcDRXQI',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Desa Pinang Habang',
   },
   {
     id: 'hsu-ekowisata-paminggir',
-    name: 'Ekowisata Rawa & Kerbau Rawa Paminggir',
-    address: 'Desa Paminggir, Kec. Paminggir, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4414, lng: 115.0124},
+    name: 'Ekowisata Susur Rawa Paminggir',
+    address: 'Kecamatan Paminggir, Kab. Hulu Sungai Utara',
+    location: {lat: -2.524192, lng: 114.860128},
     category: 'wisata',
-    subCategory: 'Alam & Taman',
-    primaryTypeDisplayName: 'Ekowisata Rawa · Terdaftar',
+    subCategory: 'Wisata Alam & Rawa',
+    primaryTypeDisplayName: 'Wisata Alam & Rawa · Google Maps',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Kawasan wisata alam perairan rawa di bagian barat HSU dengan wisata susur perahu kelotok, pengamatan burung air, dan kehidupan masyarakat di atas rawa.',
+      'Susur rawa dengan perahu kelotok menyusuri perkampungan perairan dan hamparan rawa khas Hulu Sungai Utara.',
     openingHoursSummary: 'Senin–Minggu, 06.30–17.30 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.30–17.30 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJp6Gg837g5C0RZlMp3dUS_QY&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJp6Gg837g5C0RZlMp3dUS_QY&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJp6Gg837g5C0RZlMp3dUS_QY&index=1&maxWidth=900',
+    ],
     facilityHighlights: ['Dermaga / akses perahu', 'Spot foto utama'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
+    cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
+    googlePlaceId: 'ChIJp6Gg837g5C0RZlMp3dUS_QY',
     kecamatanId: 'paminggir',
     kecamatanName: 'Paminggir',
     villageLabel: 'Desa Paminggir',
   },
   {
-    id: 'hsu-kuliner-sungai-pandan',
-    name: 'Wisata Kuliner & Kerajinan Tepian Sungai Alabio',
-    address: 'Desa Hambuku Pasar, Kec. Sungai Pandan, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4872, lng: 115.1978},
+    id: 'hsu-wisata-itik-alabio',
+    name: 'Wisata Itik Alabio',
+    address: 'Desa Mamar, Kec. Amuntai Selatan, Kab. Hulu Sungai Utara',
+    location: {lat: -2.413427, lng: 115.22396},
     category: 'wisata',
-    subCategory: 'Budaya & Sejarah',
-    primaryTypeDisplayName: 'Kuliner & Kerajinan · Terdaftar',
+    subCategory: 'Budaya & Kerajinan',
+    primaryTypeDisplayName: 'Budaya & Kerajinan · Google Maps',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Sentra kuliner khas itik panggang Alabio dan kerajinan anyaman tradisional masyarakat Sungai Pandan di tepian aliran Sungai Negara.',
-    openingHoursSummary: 'Senin–Minggu, 07.00–20.00 WITA',
-    weekdayDescriptions: ['Senin–Minggu: 07.00–20.00 WITA'],
-    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal', 'Mushola'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
+      'Pusat pengembangbiakan dan penetasan itik Alabio, satwa unggas endemik yang menjadi ikon Kabupaten Hulu Sungai Utara.',
+    openingHoursSummary: 'Senin–Minggu, 07.00–17.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 07.00–17.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJp4tWHBE55S0Rawn7wtZHv_Q&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJp4tWHBE55S0Rawn7wtZHv_Q&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJp4tWHBE55S0Rawn7wtZHv_Q&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    kecamatanId: 'sungai-pandan',
-    kecamatanName: 'Sungai Pandan',
-    villageLabel: 'Desa Hambuku Pasar',
+    googlePlaceId: 'ChIJp4tWHBE55S0Rawn7wtZHv_Q',
+    kecamatanId: 'amuntai-selatan',
+    kecamatanName: 'Amuntai Selatan',
+    villageLabel: 'Desa Mamar',
   },
   {
-    id: 'hsu-purun-babirik',
-    name: 'Sentra Kerajinan Anyaman Purun Babirik',
-    address: 'Desa Babirik Hilir, Kec. Babirik, Kab. Hulu Sungai Utara',
-    location: {lat: -2.5485, lng: 115.1415},
+    id: 'hsu-desa-wisata-banyu-hirang',
+    name: 'Desa Wisata Banyu Hirang — Pusat Kerajinan',
+    address: 'Desa Banyu Hirang, Kec. Amuntai Selatan, Kab. Hulu Sungai Utara',
+    location: {lat: -2.422289, lng: 115.208999},
     category: 'wisata',
-    subCategory: 'Rekreasi Keluarga',
-    primaryTypeDisplayName: 'Desa Wisata Kreatif · Terdaftar',
+    subCategory: 'Budaya & Kerajinan',
+    primaryTypeDisplayName: 'Budaya & Kerajinan · Google Maps',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Desa sentra pengrajin anyaman purun dan eceng gondok khas Hulu Sungai Utara yang memproduksi tas, tikar, dan cenderamata ramah lingkungan.',
+      'Sentra kerajinan tikar, anyaman purun, rotan, dan eceng gondok (ilung) dengan pengalaman belajar langsung bersama perajin lokal.',
     openingHoursSummary: 'Senin–Sabtu, 08.00–17.00 WITA',
     weekdayDescriptions: ['Senin–Sabtu: 08.00–17.00 WITA'],
-    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
+    photoUrl: '/api/places/google-photo?placeId=ChIJ62zk9oM55S0RnkwTW6GcNnQ&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJ62zk9oM55S0RnkwTW6GcNnQ&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJ62zk9oM55S0RnkwTW6GcNnQ&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal', 'Spot foto utama'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
     isAdminManaged: true,
-    kecamatanId: 'babirik',
-    kecamatanName: 'Babirik',
-    villageLabel: 'Desa Babirik Hilir',
+    googlePlaceId: 'ChIJ62zk9oM55S0RnkwTW6GcNnQ',
+    kecamatanId: 'amuntai-selatan',
+    kecamatanName: 'Amuntai Selatan',
+    villageLabel: 'Desa Banyu Hirang',
   },
   {
-    id: 'hsu-stadion-karias',
-    name: 'Stadion Karias Amuntai',
-    address: 'Jl. Stadion Karias, Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4293, lng: 115.2621},
-    category: 'olahraga',
-    subCategory: 'Lapangan & GOR',
-    primaryTypeDisplayName: 'Stadion & Lintasan · Terdaftar',
+    id: 'hsu-pasar-wadai',
+    name: 'Pasar Wadai',
+    address: 'Jl. Abdul Aziz, Amuntai, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.421395, lng: 115.260619},
+    category: 'wisata',
+    subCategory: 'Budaya & Kerajinan',
+    primaryTypeDisplayName: 'Budaya & Kerajinan · Google Maps',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Stadion utama Kabupaten Hulu Sungai Utara yang dilengkapi lapangan sepak bola, lintasan lari atletik, dan area senam pagi masyarakat.',
+      'Pusat oleh-oleh dan aneka kue tradisional khas Banjar (wadai Banjar) yang legendaris di kawasan pasar Kota Amuntai.',
+    openingHoursSummary: 'Senin–Minggu, 06.00–17.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.00–17.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJMf3zPfE55S0RG5eM37NT_4o&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJMf3zPfE55S0RG5eM37NT_4o&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJMf3zPfE55S0RG5eM37NT_4o&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Kantin / UMKM lokal', 'Area parkir gratis'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJMf3zPfE55S0RG5eM37NT_4o',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Antasari',
+  },
+  {
+    id: 'hsu-pasar-subuh-anyaman',
+    name: 'Pasar Subuh Kerajinan Anyaman',
+    address: 'Jl. Basuki Rahmat, Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.418389, lng: 115.255942},
+    category: 'wisata',
+    subCategory: 'Budaya & Kerajinan',
+    primaryTypeDisplayName: 'Budaya & Kerajinan · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Pasar pagi unik tempat bertemunya perajin dan pembeli produk anyaman tradisional khas warga Hulu Sungai Utara sejak dini hari.',
+    openingHoursSummary: 'Senin–Minggu, 04.30–11.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 04.30–11.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJ_3wkius45S0R5Sew7gaQogI&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJ_3wkius45S0R5Sew7gaQogI&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJ_3wkius45S0R5Sew7gaQogI&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJ_3wkius45S0R5Sew7gaQogI',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Murung Sari',
+  },
+  {
+    id: 'hsu-taman-putri-junjung-buih',
+    name: 'Taman Puri Junjung Buih',
+    address: 'Jl. Ahmad Yani, Murung Sari, Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.418875, lng: 115.256495},
+    category: 'wisata',
+    subCategory: 'Taman & Rekreasi Kota',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Taman kota yang asri dan nyaman di pusat Amuntai Tengah dengan area bermain anak, bangku santai, dan pepohonan rindang.',
+    openingHoursSummary: 'Senin–Minggu, 06.00–22.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.00–22.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJsRqMbOc55S0RenH77Do2DoM&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJsRqMbOc55S0RenH77Do2DoM&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJsRqMbOc55S0RenH77Do2DoM&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Gazebo & tempat duduk', 'Kantin / UMKM lokal', 'Spot foto utama'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJsRqMbOc55S0RenH77Do2DoM',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Murung Sari',
+  },
+  {
+    id: 'hsu-monumen-itik-alabio',
+    name: 'Monumen Itik Alabio',
+    address: 'Jl. Patmaraga, Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.41996, lng: 115.252948},
+    category: 'wisata',
+    subCategory: 'Taman & Rekreasi Kota',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Patung ikonik maskot daerah Kabupaten Hulu Sungai Utara yang berdiri di persimpangan strategis pusat Kota Amuntai.',
+    openingHoursSummary: 'Buka 24 Jam',
+    weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJ9xGubuk45S0R_1H0Ykssu_A&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJ9xGubuk45S0R_1H0Ykssu_A&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJ9xGubuk45S0R_1H0Ykssu_A&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Spot foto utama', 'Kantin / UMKM lokal'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJ9xGubuk45S0R_1H0Ykssu_A',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Murung Sari',
+  },
+  {
+    id: 'hsu-siring-amuntai',
+    name: 'Siring Itik — Tepian Sungai Nagara',
+    address: 'Samping Jembatan Paliwara, Murung Sari, Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.419525, lng: 115.252676},
+    category: 'wisata',
+    subCategory: 'Taman & Rekreasi Kota',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Area rekreasi tepian Sungai Nagara dekat Jembatan Paliwara yang ramai saat senja dan menjadi lokasi lomba perahu naga daerah.',
+    openingHoursSummary: 'Buka 24 Jam',
+    weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJcYW2auk45S0RwiLjEUp1ppw&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJcYW2auk45S0RwiLjEUp1ppw&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJcYW2auk45S0RwiLjEUp1ppw&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal', 'Spot foto utama'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJcYW2auk45S0RwiLjEUp1ppw',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Murung Sari',
+  },
+  {
+    id: 'hsu-hutan-kota-amuntai',
+    name: 'Hutan Kota Amuntai',
+    address: 'Jl. Empu Mandastana, Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.415382, lng: 115.248733},
+    category: 'wisata',
+    subCategory: 'Taman & Rekreasi Kota',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Ruang terbuka hijau kota di kawasan Sungai Malang untuk berjalan santai, berolahraga ringan, dan menikmati udara sejuk pepohonan.',
+    openingHoursSummary: 'Senin–Minggu, 06.00–18.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.00–18.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJMbqDju845S0Rny5AKfbTcfI&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJMbqDju845S0Rny5AKfbTcfI&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJMbqDju845S0Rny5AKfbTcfI&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Area parkir gratis', 'Gazebo & tempat duduk'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJMbqDju845S0Rny5AKfbTcfI',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Sungai Malang',
+  },
+  {
+    id: 'hsu-monumen-perjuangan-hsu',
+    name: 'Monumen Perjuangan Rakyat HSU',
+    address: 'Jl. Basuki Rahmat, Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.41816, lng: 115.254624},
+    category: 'wisata',
+    subCategory: 'Taman & Rekreasi Kota',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Tempat bersejarah berupa tugu monumen perjuangan rakyat Hulu Sungai Utara di pusat Kota Amuntai.',
+    openingHoursSummary: 'Buka 24 Jam',
+    weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJ5U-CA-w45S0RoixfHrQt8yY&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJ5U-CA-w45S0RoixfHrQt8yY&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJ5U-CA-w45S0RoixfHrQt8yY&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Spot foto utama', 'Akses ramah kursi roda'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJ5U-CA-w45S0RoixfHrQt8yY',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Murung Sari',
+  },
+  {
+    id: 'hsu-kolam-renang-tirta-agung',
+    name: 'Kolam Renang Tirta Agung Suryanata',
+    address: 'Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.427272, lng: 115.263782},
+    category: 'wisata',
+    subCategory: 'Taman & Rekreasi Kota',
+    primaryTypeDisplayName: 'Taman & Rekreasi Kota · Google Maps',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Wahana rekreasi air dan kolam renang keluarga di kawasan Stadion Karias, Desa Sungai Karias, Amuntai Tengah.',
+    openingHoursSummary: 'Selasa–Minggu, 07.30–17.00 WITA',
+    weekdayDescriptions: ['Selasa–Minggu: 07.30–17.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=0&maxWidth=900',
+    photoUrls: [
+      '/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=0&maxWidth=900',
+      '/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=1&maxWidth=900',
+    ],
+    facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Kantin / UMKM lokal'],
+    cachedAt: '2026-12-09T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJU_1tMrk45S0RRfjz3vZQMXU',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Desa Sungai Karias',
+  },
+  // ---- 11 SARANA & FASILITAS OLAHRAGA HSU ----
+  {
+    id: 'hsu-stadion-karias',
+    name: 'Stadion Karias',
+    address: 'Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4262951, lng: 115.2645867},
+    category: 'olahraga',
+    subCategory: 'Stadion & GOR',
+    primaryTypeDisplayName: 'Stadion & Atletik · Disporapar HSU',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Di bawah pengelolaan Disporapar HSU; stadion utama Kabupaten Hulu Sungai Utara yang dilengkapi lapangan sepak bola rumput serta lintasan atletik standar.',
     openingHoursSummary: 'Senin–Minggu, 05.30–18.30 WITA',
     weekdayDescriptions: ['Senin–Minggu: 05.30–18.30 WITA'],
-    photoUrl: '/src/assets/images/event_lari_pagi_1796264323485.jpg',
-    photoUrls: ['/src/assets/images/event_lari_pagi_1796264323485.jpg'],
-    facilityHighlights: ['Area parkir gratis', 'Lintasan lari / jogging', 'Tribun penonton', 'Toilet & ruang ganti'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJ7d-9xL445S0RPLwgOKZ_gUs&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJ7d-9xL445S0RPLwgOKZ_gUs&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar HSU', 'Lapangan sepak bola rumput', 'Lintasan atletik standar', 'Tribun penonton'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
+    googlePlaceId: 'ChIJ7d-9xL445S0RPLwgOKZ_gUs',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Desa Sungai Karias',
+  },
+  {
+    id: 'hsu-kolam-renang-tirta-agung-olahraga',
+    name: 'Kolam Renang Tirta Agung Suryanata',
+    address: 'Kompleks Olahraga Karias, Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.427272, lng: 115.2637817},
+    category: 'olahraga',
+    subCategory: 'Renang, Lintasan & Publik',
+    primaryTypeDisplayName: 'Sarana Akuatik · Disporapar HSU',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Di bawah pengelolaan Disporapar HSU; sarana olahraga air dengan kolam lomba berstandar dan kolam renang khusus anak di Kompleks Karias.',
+    openingHoursSummary: 'Selasa–Minggu, 07.30–17.00 WITA',
+    weekdayDescriptions: ['Selasa–Minggu: 07.30–17.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJU_1tMrk45S0RRfjz3vZQMXU&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar HSU', 'Kolam lomba standar', 'Kolam anak', 'Toilet & ruang ganti'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJU_1tMrk45S0RRfjz3vZQMXU',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Desa Sungai Karias',
+  },
+  {
+    id: 'hsu-gor-pangeran-suryanata',
+    name: 'Gedung Olahraga (GOR) Pangeran Suryanata',
+    address: 'Jl. H. Abd. Hamidan, Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4256661, lng: 115.2637086},
+    category: 'olahraga',
+    subCategory: 'Stadion & GOR',
+    primaryTypeDisplayName: 'GOR Indoor · Disporapar HSU',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Di bawah pengelolaan Disporapar HSU; gelanggang olahraga indoor untuk cabang bulu tangkis, bola basket, bola voli, futsal, dan tenis meja.',
+    openingHoursSummary: 'Senin–Minggu, 07.00–22.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 07.00–22.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJrWLt5b445S0RAHOaaN7QVqA&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJrWLt5b445S0RAHOaaN7QVqA&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar HSU', 'Bulu tangkis & basket', 'Voli, futsal & tenis meja', 'Penerangan malam'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJrWLt5b445S0RAHOaaN7QVqA',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Desa Sungai Karias',
+  },
+  {
+    id: 'hsu-lapangan-tembak-karias',
+    name: 'Lapangan Tembak Kompleks Karias',
+    address: 'Kompleks Olahraga Karias, Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4274063, lng: 115.2645029},
+    category: 'olahraga',
+    subCategory: 'Lapangan & Arena Khusus',
+    primaryTypeDisplayName: 'Arena Menembak · Disporapar & Perbakin HSU',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Di bawah Disporapar HSU dan dikelola bersama Perbakin HSU sebagai fasilitas latihan dan kejuaraan cabang olahraga menembak.',
+    openingHoursSummary: 'Sesuai jadwal latihan Perbakin HSU',
+    weekdayDescriptions: ['Senin–Minggu: Sesuai jadwal pembinaan Perbakin HSU'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJz_wFVcA55S0RiVnLVrqDwAQ&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJz_wFVcA55S0RiVnLVrqDwAQ&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar & Perbakin HSU', 'Arena latihan menembak', 'Area parkir gratis'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJz_wFVcA55S0RiVnLVrqDwAQ',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Desa Sungai Karias',
+  },
+  {
+    id: 'hsu-lapangan-takraw-karias',
+    name: 'Lapangan Takraw Karias',
+    address: 'Kompleks Olahraga Karias, Jl. H. Abd. Hamidan, Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4254453, lng: 115.2637949},
+    category: 'olahraga',
+    subCategory: 'Lapangan & Arena Khusus',
+    primaryTypeDisplayName: 'Lapangan Takraw · Disporapar HSU',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Di bawah pengelolaan Disporapar HSU; arena khusus sepak takraw di kawasan Kompleks Olahraga Karias Amuntai Tengah.',
+    openingHoursSummary: 'Senin–Minggu, 06.00–21.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.00–21.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJlX0S8L445S0RgVVLSTZq5nc&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJlX0S8L445S0RgVVLSTZq5nc&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar HSU', 'Arena sepak takraw', 'Kompleks Olahraga Karias'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJlX0S8L445S0RgVVLSTZq5nc',
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Desa Sungai Karias',
+  },
+  {
+    id: 'hsu-running-track-karias',
+    name: 'Running Track Karias',
+    address: 'Mengelilingi Kompleks Olahraga Karias, Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4256738, lng: 115.2641146},
+    category: 'olahraga',
+    subCategory: 'Renang, Lintasan & Publik',
+    primaryTypeDisplayName: 'Lintasan Lari · Disporapar HSU',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Di bawah pengelolaan Disporapar HSU; lintasan lari dan jalur kebugaran masyarakat yang mengelilingi Kompleks Olahraga Karias.',
+    openingHoursSummary: 'Senin–Minggu, 05.30–18.30 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 05.30–18.30 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJqR-n7r445S0RvPn8OTBJs9c&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJqR-n7r445S0RvPn8OTBJs9c&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar HSU', 'Lintasan lari / jogging', 'Area parkir gratis'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJqR-n7r445S0RvPn8OTBJs9c',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Desa Sungai Karias',
@@ -410,106 +829,117 @@ const INITIAL_PLACES: StoredPlaceRecord[] = [
   {
     id: 'hsu-lapangan-pahlawan',
     name: 'Lapangan Pahlawan Amuntai',
-    address: 'Jl. Basuki Rahmat, Kel. Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4182, lng: 115.2489},
+    address: 'Kel. Murung Sari, Pusat Kota Amuntai, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4178363, lng: 115.2540302},
     category: 'olahraga',
-    subCategory: 'Lintasan & Taman',
-    primaryTypeDisplayName: 'Ruang Olahraga Publik · Terdaftar',
+    subCategory: 'Lapangan & Arena Khusus',
+    primaryTypeDisplayName: 'Lapangan Serbaguna · Disporapar HSU',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Lapangan serbaguna di pusat kota untuk jogging pagi dan sore, senam kebugaran bersama, serta arena olahraga basket dan voli warga.',
+      'Di bawah pengelolaan Disporapar HSU; lapangan serbaguna di pusat kota Amuntai dilengkapi alat olahraga luar ruang untuk aktivitas kebugaran warga.',
     openingHoursSummary: 'Buka 24 Jam',
     weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
-    photoUrl: '/src/assets/images/event_lari_pagi_1796264323485.jpg',
-    photoUrls: ['/src/assets/images/event_lari_pagi_1796264323485.jpg'],
-    facilityHighlights: ['Lintasan lari / jogging', 'Penerangan malam', 'Area parkir gratis'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJV_n2X7Y55S0RhIPcFR52EVU&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJV_n2X7Y55S0RhIPcFR52EVU&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar HSU', 'Alat olahraga luar ruang', 'Lintasan lari / jogging', 'Penerangan malam'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
+    googlePlaceId: 'ChIJV_n2X7Y55S0RhIPcFR52EVU',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
     villageLabel: 'Kel. Murung Sari',
   },
   {
-    id: 'hsu-gor-pangeran-suryanata',
-    name: 'GOR Pangeran Suryanata Amuntai',
-    address: 'Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4235, lng: 115.2564},
+    id: 'hsu-lapangan-tenis-amuntai',
+    name: 'Lapangan Tenis Amuntai',
+    address: 'Dekat Kompleks Perkantoran Daerah Amuntai, Kel. Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.418309, lng: 115.2536282},
     category: 'olahraga',
-    subCategory: 'Lapangan & GOR',
-    primaryTypeDisplayName: 'Gelanggang Olahraga · Terdaftar',
+    subCategory: 'Lapangan & Arena Khusus',
+    primaryTypeDisplayName: 'Lapangan Hard Court · Disporapar HSU',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Gedung olahraga indoor untuk turnamen bulu tangkis, bola basket, bola voli, dan cabang olahraga bela diri di Kabupaten Hulu Sungai Utara.',
-    openingHoursSummary: 'Senin–Minggu, 07.00–22.00 WITA',
-    weekdayDescriptions: ['Senin–Minggu: 07.00–22.00 WITA'],
-    photoUrl: '/src/assets/images/event_turnamen_gor_1796264324854.jpg',
-    photoUrls: ['/src/assets/images/event_turnamen_gor_1796264324854.jpg'],
-    facilityHighlights: ['Area parkir gratis', 'Tribun penonton', 'Toilet & ruang ganti', 'Penerangan malam'],
+      'Di bawah pengelolaan Disporapar HSU; fasilitas lapangan tenis permukaan keras (hard court) di dekat Kompleks Perkantoran Daerah Amuntai.',
+    openingHoursSummary: 'Senin–Minggu, 06.00–21.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.00–21.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJ44XFrO445S0RT9dXt9vCdt4&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJ44XFrO445S0RT9dXt9vCdt4&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar HSU', 'Lapangan hard court', 'Penerangan malam'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
+    googlePlaceId: 'ChIJ44XFrO445S0RT9dXt9vCdt4',
     kecamatanId: 'amuntai-tengah',
     kecamatanName: 'Amuntai Tengah',
-    villageLabel: 'Kel. Sungai Malang',
+    villageLabel: 'Kel. Murung Sari',
   },
   {
-    id: 'hsu-kolam-renang-sungai-malang',
-    name: 'Kolam Renang & Sarana Akuatik Amuntai',
-    address: 'Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4248, lng: 115.2542},
+    id: 'hsu-lapangan-gembira-alabio',
+    name: 'Lapangan Gembira Alabio',
+    address: 'Desa Sungai Pandan Tengah, Kec. Sungai Pandan, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4666869, lng: 115.212125},
     category: 'olahraga',
-    subCategory: 'Lintasan & Taman',
-    primaryTypeDisplayName: 'Kolam Renang Publik · Terdaftar',
+    subCategory: 'Stadion & GOR',
+    primaryTypeDisplayName: 'Venue Porprov 2029 · Disporapar HSU',
     businessStatus: 'OPERATIONAL',
     editorialSummary:
-      'Fasilitas kolam renang untuk latihan atlet renang daerah, pelajar, dan rekreasi olahraga keluarga di Amuntai Tengah.',
-    openingHoursSummary: 'Selasa–Minggu, 07.30–17.00 WITA',
-    weekdayDescriptions: ['Selasa–Minggu: 07.30–17.00 WITA'],
-    facilityHighlights: ['Area parkir gratis', 'Toilet & ruang ganti', 'Air minum / kantin'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
-    isAdminManaged: true,
-    kecamatanId: 'amuntai-tengah',
-    kecamatanName: 'Amuntai Tengah',
-    villageLabel: 'Kel. Sungai Malang',
-  },
-  {
-    id: 'hsu-pusat-kebugaran-antasari',
-    name: 'Pusat Kebugaran & Senam Bugar Amuntai',
-    address: 'Kel. Antasari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4162, lng: 115.2512},
-    category: 'olahraga',
-    subCategory: 'Pusat Kebugaran',
-    primaryTypeDisplayName: 'Pusat Kebugaran · Terdaftar',
-    businessStatus: 'OPERATIONAL',
-    editorialSummary:
-      'Fasilitas latihan kebugaran jasmani dan kelas senam aerobik warga di kawasan Antasari Amuntai Tengah.',
-    openingHoursSummary: 'Senin–Sabtu, 06.30–21.00 WITA',
-    weekdayDescriptions: ['Senin–Sabtu: 06.30–21.00 WITA'],
-    facilityHighlights: ['Area parkir gratis', 'Toilet & ruang ganti', 'Penerangan malam'],
-    cachedAt: '2026-12-01T08:00:00.000Z',
-    isAdminManaged: true,
-    kecamatanId: 'amuntai-tengah',
-    kecamatanName: 'Amuntai Tengah',
-    villageLabel: 'Kel. Antasari',
-  },
-  {
-    id: 'hsu-lapangan-amuntai-selatan',
-    name: 'Lapangan Sepak Bola & Olahraga Amuntai Selatan',
-    address: 'Desa Teluk Baru, Kec. Amuntai Selatan, Kab. Hulu Sungai Utara',
-    location: {lat: -2.4631, lng: 115.2442},
-    category: 'olahraga',
-    subCategory: 'Lapangan & GOR',
-    primaryTypeDisplayName: 'Lapangan Kecamatan · Terdaftar',
-    businessStatus: 'OPERATIONAL',
-    editorialSummary:
-      'Lapangan olahraga terbuka kecamatan untuk latihan sepak bola, bola voli, dan aktivitas kebugaran warga Amuntai Selatan.',
+      'Di bawah pengelolaan Disporapar HSU; lapangan olahraga Kecamatan Sungai Pandan yang tengah dalam pembenahan sebagai calon venue Porprov 2029.',
     openingHoursSummary: 'Senin–Minggu, 06.00–18.00 WITA',
     weekdayDescriptions: ['Senin–Minggu: 06.00–18.00 WITA'],
-    facilityHighlights: ['Area parkir gratis', 'Lintasan lari / jogging'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJt0fN1pI-5S0RVsXGMwLRYkE&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJt0fN1pI-5S0RVsXGMwLRYkE&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar HSU', 'Calon venue Porprov 2029', 'Dalam tahap pembenahan'],
     cachedAt: '2026-12-01T08:00:00.000Z',
     isAdminManaged: true,
-    kecamatanId: 'amuntai-selatan',
-    kecamatanName: 'Amuntai Selatan',
-    villageLabel: 'Desa Teluk Baru',
+    googlePlaceId: 'ChIJt0fN1pI-5S0RVsXGMwLRYkE',
+    kecamatanId: 'sungai-pandan',
+    kecamatanName: 'Sungai Pandan',
+    villageLabel: 'Desa Sungai Pandan Tengah',
+  },
+  {
+    id: 'hsu-lapangan-haur-gading',
+    name: 'Lapangan Sepak Bola Haur Gading',
+    address: 'Desa Palimbangan Sari, Kec. Haur Gading, Kab. Hulu Sungai Utara',
+    location: {lat: -2.3908372, lng: 115.2427981},
+    category: 'olahraga',
+    subCategory: 'Stadion & GOR',
+    primaryTypeDisplayName: 'Venue Porprov 2029 · Disporapar HSU',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Di bawah pengelolaan Disporapar HSU; lapangan sepak bola di Kecamatan Haur Gading dalam tahap pembangunan sebagai calon venue Porprov 2029.',
+    openingHoursSummary: 'Senin–Minggu, 06.00–18.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.00–18.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJS5B7mTo55S0RtZiJ2-TLbCY&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJS5B7mTo55S0RtZiJ2-TLbCY&index=0&maxWidth=900'],
+    facilityHighlights: ['Disporapar HSU', 'Calon venue Porprov 2029', 'Tahap pembangunan'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJS5B7mTo55S0RtZiJ2-TLbCY',
+    kecamatanId: 'haur-gading',
+    kecamatanName: 'Haur Gading',
+    villageLabel: 'Desa Palimbangan Sari',
+  },
+  {
+    id: 'hsu-golf-tabur',
+    name: 'Lapangan Golf Air Tawar (Golf Tabur)',
+    address: 'Desa Tayur (Tabur), Kec. Amuntai Utara, Kab. Hulu Sungai Utara',
+    location: {lat: -2.3434106, lng: 115.3049747},
+    category: 'olahraga',
+    subCategory: 'Renang, Lintasan & Publik',
+    primaryTypeDisplayName: 'Ruang Publik & Wisata Terbuka',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Kawasan ruang publik dan rekreasi terbuka di Desa Tayur (bukan fasilitas golf formal) yang berdekatan dengan destinasi alam Danau Biru Tabur.',
+    openingHoursSummary: 'Senin–Minggu, 07.00–18.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 07.00–18.00 WITA'],
+    photoUrl: '/api/places/google-photo?placeId=ChIJpSYf-ThI5S0RbStuN9H9GJ4&index=0&maxWidth=900',
+    photoUrls: ['/api/places/google-photo?placeId=ChIJpSYf-ThI5S0RbStuN9H9GJ4&index=0&maxWidth=900'],
+    facilityHighlights: ['Ruang publik / wisata', 'Dekat Danau Biru Tabur', 'Area parkir terbuka'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    googlePlaceId: 'ChIJpSYf-ThI5S0RbStuN9H9GJ4',
+    kecamatanId: 'amuntai-utara',
+    kecamatanName: 'Amuntai Utara',
+    villageLabel: 'Desa Tayur',
   },
 ];
 
@@ -528,6 +958,30 @@ function ensureDataFiles(): void {
   }
   if (!fs.existsSync(PLACES_FILE)) {
     fs.writeFileSync(PLACES_FILE, JSON.stringify(INITIAL_PLACES, null, 2), 'utf8');
+  } else {
+    try {
+      const existing = JSON.parse(fs.readFileSync(PLACES_FILE, 'utf8')) as StoredPlaceRecord[];
+      if (Array.isArray(existing)) {
+        const seededExisting = existing.filter((item) => !item.id.startsWith('adm-'));
+        const hasFullSeed =
+          seededExisting.length === INITIAL_PLACES.length &&
+          INITIAL_PLACES.every((seed) =>
+            existing.some(
+              (item) =>
+                item.id === seed.id &&
+                item.googlePlaceId === seed.googlePlaceId &&
+                item.subCategory === seed.subCategory
+            )
+          );
+        if (!hasFullSeed) {
+          const customUserPlaces = existing.filter((item) => item.id.startsWith('adm-'));
+          const merged = [...customUserPlaces, ...INITIAL_PLACES];
+          fs.writeFileSync(PLACES_FILE, JSON.stringify(merged, null, 2), 'utf8');
+        }
+      }
+    } catch {
+      fs.writeFileSync(PLACES_FILE, JSON.stringify(INITIAL_PLACES, null, 2), 'utf8');
+    }
   }
 }
 
@@ -701,8 +1155,9 @@ async function fetchInstagramWithFallbackUAs(
   userAgents: string[]
 ): Promise<{ok: boolean; status: number; html: string; finalUrl: string} | null> {
   let lastRes: {ok: boolean; status: number; html: string; finalUrl: string} | null = null;
+  const timeoutMs = IS_SERVERLESS ? 2800 : 4500;
   for (const ua of userAgents) {
-    const res = await safeInstagramFetch(targetUrl, ua, 4500);
+    const res = await safeInstagramFetch(targetUrl, ua, timeoutMs);
     if (res?.ok && res.html) {
       return res;
     }
@@ -952,6 +1407,9 @@ function sanitizePlacePhotoUrl(raw: unknown): string {
   if (/^(\/api\/media\/|\/src\/assets\/images\/)[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp)$/i.test(trimmed)) {
     return trimmed.slice(0, 800);
   }
+  if (/^\/api\/places\/google-photo\?placeId=[A-Za-z0-9_-]{10,140}(?:&index=\d+)?(?:&maxWidth=\d+)?$/i.test(trimmed)) {
+    return trimmed.slice(0, 400);
+  }
   const validatedDataImg = validateSafeLocalEventImage(trimmed);
   if (validatedDataImg?.startsWith('data:image/')) {
     return validatedDataImg;
@@ -1003,6 +1461,10 @@ function buildPlaceRecordFromInput(
     typeof body.nationalPhoneNumber === 'string' ? body.nationalPhoneNumber.trim().slice(0, 30) : '';
   const websiteUri = sanitizeSafePlaceUrl(body.websiteUri, 400);
   const photoUrl = sanitizePlacePhotoUrl(body.photoUrl);
+  const googlePlaceId =
+    typeof body.googlePlaceId === 'string' && /^[A-Za-z0-9_-]{10,140}$/.test(body.googlePlaceId.trim())
+      ? body.googlePlaceId.trim()
+      : undefined;
   const facilityHighlights = Array.isArray(body.facilityHighlights)
     ? body.facilityHighlights
         .filter((f): f is string => typeof f === 'string' && f.trim().length > 0)
@@ -1031,6 +1493,7 @@ function buildPlaceRecordFromInput(
       facilityHighlights: facilityHighlights.length > 0 ? facilityHighlights : undefined,
       cachedAt: new Date().toISOString(),
       isAdminManaged: true,
+      googlePlaceId,
       kecamatanId,
       kecamatanName,
       villageLabel: villageLabel || undefined,
@@ -1045,6 +1508,107 @@ interface OsmDiscoveryCacheEntry {
 }
 
 const osmDiscoveryCache = new Map<string, OsmDiscoveryCacheEntry>();
+
+interface GooglePlaceEnrichmentEntry {
+  expiresAt: number;
+  rating?: number;
+  userRatingCount?: number;
+  googleMapsUri?: string;
+  weekdayDescriptions?: string[];
+  isOpenNow?: boolean | null;
+  photos: Array<{
+    name: string;
+    attribution?: {displayName: string; uri?: string};
+  }>;
+}
+
+const googlePlaceDetailsCache = new Map<string, GooglePlaceEnrichmentEntry>();
+
+function getGoogleMapsServerKey(): string {
+  return (process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY || '').trim();
+}
+
+async function resolveGooglePlaceDetails(
+  googlePlaceId: string
+): Promise<GooglePlaceEnrichmentEntry | null> {
+  if (!/^[A-Za-z0-9_-]{10,140}$/.test(googlePlaceId)) return null;
+  const now = Date.now();
+  const cached = googlePlaceDetailsCache.get(googlePlaceId);
+  if (cached && cached.expiresAt > now) {
+    return cached;
+  }
+  const apiKey = getGoogleMapsServerKey();
+  if (!apiKey) return null;
+
+  try {
+    const resp = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(googlePlaceId)}`, {
+      method: 'GET',
+      signal: AbortSignal.timeout(4500),
+      headers: {
+        'X-Goog-Api-Key': apiKey,
+        'X-Goog-FieldMask': 'id,rating,userRatingCount,googleMapsUri,regularOpeningHours,photos',
+        'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio',
+      },
+    });
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as {
+      rating?: number;
+      userRatingCount?: number;
+      googleMapsUri?: string;
+      regularOpeningHours?: {
+        openNow?: boolean;
+        weekdayDescriptions?: string[];
+      };
+      photos?: Array<{
+        name?: string;
+        authorAttributions?: Array<{displayName?: string; uri?: string}>;
+      }>;
+    };
+
+    const photos = (data.photos ?? [])
+      .filter((p): p is {name: string; authorAttributions?: Array<{displayName?: string; uri?: string}>} =>
+        Boolean(p?.name && /^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_-]+$/.test(p.name))
+      )
+      .slice(0, 5)
+      .map((p) => {
+        const attr = p.authorAttributions?.[0];
+        const rawUri = attr?.uri ? (attr.uri.startsWith('//') ? `https:${attr.uri}` : attr.uri) : undefined;
+        return {
+          name: p.name,
+          attribution: attr?.displayName
+            ? {
+                displayName: attr.displayName.slice(0, 100),
+                uri: sanitizeSafePlaceUrl(rawUri, 300) || undefined,
+              }
+            : undefined,
+        };
+      });
+
+    const entry: GooglePlaceEnrichmentEntry = {
+      expiresAt: now + 15 * 60 * 1000,
+      rating: typeof data.rating === 'number' ? data.rating : undefined,
+      userRatingCount: typeof data.userRatingCount === 'number' ? data.userRatingCount : undefined,
+      googleMapsUri: sanitizeSafePlaceUrl(data.googleMapsUri, 400) || undefined,
+      weekdayDescriptions: Array.isArray(data.regularOpeningHours?.weekdayDescriptions)
+        ? data.regularOpeningHours.weekdayDescriptions.slice(0, 7)
+        : undefined,
+      isOpenNow:
+        typeof data.regularOpeningHours?.openNow === 'boolean'
+          ? data.regularOpeningHours.openNow
+          : null,
+      photos,
+    };
+
+    if (googlePlaceDetailsCache.size >= 120) {
+      const oldest = googlePlaceDetailsCache.keys().next().value;
+      if (oldest) googlePlaceDetailsCache.delete(oldest);
+    }
+    googlePlaceDetailsCache.set(googlePlaceId, entry);
+    return entry;
+  } catch {
+    return null;
+  }
+}
 
 function inferSubCategoryFromOsmTags(
   mode: 'wisata' | 'olahraga',
@@ -1176,7 +1740,11 @@ export function createApiApp(): express.Express {
     const existing = readJson<StoredPlaceRecord[]>(PLACES_FILE, INITIAL_PLACES);
     const idx = existing.findIndex((p) => p.id === safeId);
     if (idx >= 0) {
-      existing[idx] = parsed.place;
+      const prev = existing[idx];
+      existing[idx] = {
+        ...parsed.place,
+        googlePlaceId: parsed.place.googlePlaceId ?? prev.googlePlaceId,
+      };
     } else {
       existing.unshift(parsed.place);
     }
@@ -1195,6 +1763,108 @@ export function createApiApp(): express.Express {
     }
     writeJson(PLACES_FILE, next);
     res.json({deleted: true, id: safeId});
+  });
+
+  app.get('/api/places/google-enrich', async (req: Request, res: Response) => {
+    const rawIds = typeof req.query.placeIds === 'string' ? req.query.placeIds : '';
+    const uniqueIds = Array.from(
+      new Set(
+        rawIds
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => /^[A-Za-z0-9_-]{10,140}$/.test(s))
+      )
+    ).slice(0, 36);
+
+    if (uniqueIds.length === 0 || !getGoogleMapsServerKey()) {
+      res.json({items: {}});
+      return;
+    }
+
+    const items: Record<
+      string,
+      {
+        rating?: number;
+        userRatingCount?: number;
+        googleMapsUri?: string;
+        weekdayDescriptions?: string[];
+        isOpenNow?: boolean | null;
+        photos: Array<{
+          url: string;
+          attribution?: {displayName: string; uri?: string};
+        }>;
+      }
+    > = {};
+
+    await Promise.all(
+      uniqueIds.map(async (placeId) => {
+        const entry = await resolveGooglePlaceDetails(placeId);
+        if (!entry) return;
+        items[placeId] = {
+          rating: entry.rating,
+          userRatingCount: entry.userRatingCount,
+          googleMapsUri: entry.googleMapsUri,
+          weekdayDescriptions: entry.weekdayDescriptions,
+          isOpenNow: entry.isOpenNow,
+          photos: entry.photos.map((p, index) => ({
+            url: `/api/places/google-photo?placeId=${encodeURIComponent(placeId)}&index=${index}&maxWidth=900`,
+            attribution: p.attribution,
+          })),
+        };
+      })
+    );
+
+    res.json({items});
+  });
+
+  app.get('/api/places/google-photo', async (req: Request, res: Response) => {
+    const placeId = typeof req.query.placeId === 'string' ? req.query.placeId.trim() : '';
+    const indexNum = Number(req.query.index ?? 0);
+    const maxWidthNum = Number(req.query.maxWidth ?? 900);
+    const index = Number.isInteger(indexNum) && indexNum >= 0 && indexNum <= 5 ? indexNum : 0;
+    const maxWidth = Number.isFinite(maxWidthNum)
+      ? Math.max(200, Math.min(1200, Math.round(maxWidthNum)))
+      : 900;
+
+    if (!/^[A-Za-z0-9_-]{10,140}$/.test(placeId)) {
+      res.status(400).send('Invalid placeId');
+      return;
+    }
+    const apiKey = getGoogleMapsServerKey();
+    if (!apiKey) {
+      res.status(404).send('Maps key unavailable');
+      return;
+    }
+
+    const details = await resolveGooglePlaceDetails(placeId);
+    const targetPhoto = details?.photos?.[index];
+    if (!targetPhoto?.name) {
+      res.status(404).send('Photo not found');
+      return;
+    }
+
+    try {
+      const mediaUrl = `https://places.googleapis.com/v1/${targetPhoto.name}/media?maxWidthPx=${maxWidth}&key=${encodeURIComponent(apiKey)}`;
+      const mediaRes = await fetch(mediaUrl, {
+        method: 'GET',
+        signal: AbortSignal.timeout(5500),
+      });
+      if (!mediaRes.ok) {
+        res.status(404).send('Photo fetch failed');
+        return;
+      }
+      const ctype = (mediaRes.headers.get('content-type') ?? 'image/jpeg').split(';')[0];
+      if (!ctype.startsWith('image/')) {
+        res.status(404).send('Invalid media type');
+        return;
+      }
+      const buf = Buffer.from(await mediaRes.arrayBuffer());
+      res.setHeader('Content-Type', ctype);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.send(buf);
+    } catch {
+      res.status(502).send('Photo upstream error');
+    }
   });
 
   app.get('/api/places/discover', async (req: Request, res: Response) => {
@@ -1233,7 +1903,7 @@ export function createApiApp(): express.Express {
 
         const nomRes = await fetch(nomUrl.toString(), {
           signal: AbortSignal.timeout(4500),
-          headers: {'User-Agent': 'JelajahNusaHSU/1.0 (OpenStreetMap Community App)'},
+          headers: {'User-Agent': 'JelajahHSU/1.0 (OpenStreetMap Community App)'},
         });
         if (nomRes.ok) {
           const nomItems = (await nomRes.json()) as Array<{lat?: string; lon?: string}>;
@@ -1259,7 +1929,7 @@ export function createApiApp(): express.Express {
         signal: AbortSignal.timeout(6000),
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-          'User-Agent': 'JelajahNusaHSU/1.0',
+          'User-Agent': 'JelajahHSU/1.0',
         },
         body: `data=${encodeURIComponent(overpassQuery)}`,
       });
@@ -1359,7 +2029,7 @@ export function createApiApp(): express.Express {
       const osrmUrl = `https://router.project-osrm.org/route/v1/${osrmProfile}/${oLng},${oLat};${dLng},${dLat}?overview=full&geometries=geojson&steps=true`;
       const osrmRes = await fetch(osrmUrl, {
         signal: AbortSignal.timeout(6000),
-        headers: {'User-Agent': 'JelajahNusaHSU/1.0'},
+        headers: {'User-Agent': 'JelajahHSU/1.0'},
       });
 
       if (osrmRes.ok) {

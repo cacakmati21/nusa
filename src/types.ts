@@ -42,10 +42,12 @@ export interface CachedPlace {
   photoUrl?: string;
   photoUrls?: string[];
   photoAttribution?: GooglePhotoAttribution | null;
+  photoAttributions?: GooglePhotoAttribution[];
   facilityHighlights?: string[];
   googleReviews?: GooglePlaceReview[];
   cachedAt: string;
   isAdminManaged?: boolean;
+  googlePlaceId?: string;
   kecamatanId?: string;
   kecamatanName?: string;
   villageLabel?: string;

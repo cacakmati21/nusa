@@ -62,10 +62,18 @@ function toGoogleTravelModeParam(mode?: TravelModeKey): string {
 
 export function buildGoogleMapsSearchUrl(
   point: LatLngPoint,
-  _label?: string
+  _label?: string,
+  googleMapsUri?: string,
+  googlePlaceId?: string
 ): string {
+  if (googleMapsUri && /^https:\/\/(?:www\.)?(?:google\.com|maps\.google\.com|maps\.app\.goo\.gl)\//i.test(googleMapsUri)) {
+    return googleMapsUri;
+  }
   const lat = Number(point.lat).toFixed(6);
   const lng = Number(point.lng).toFixed(6);
+  if (googlePlaceId && /^[A-Za-z0-9_-]{10,140}$/.test(googlePlaceId)) {
+    return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}&query_place_id=${encodeURIComponent(googlePlaceId)}`;
+  }
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 }
 
@@ -175,10 +183,15 @@ const PlaceMarkerItem: React.FC<PlaceMarkerItemProps> = ({
 }) => {
   const [markerRef, marker] = useAdvancedMarkerRef();
   const [infoOpen, setInfoOpen] = useState<boolean>(isSelected);
+  const [imgError, setImgError] = useState<boolean>(false);
 
   useEffect(() => {
     setInfoOpen(isSelected);
   }, [isSelected]);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [place.photoUrl]);
 
   const background = isSelected ? '#0F766E' : mode === 'olahraga' ? '#2563EB' : '#059669';
   const borderColor = isSelected ? '#134E4A' : mode === 'olahraga' ? '#1E40AF' : '#065F46';
@@ -206,11 +219,30 @@ const PlaceMarkerItem: React.FC<PlaceMarkerItemProps> = ({
       {isSelected && infoOpen && marker && (
         <InfoWindow
           anchor={marker}
-          maxWidth={270}
+          maxWidth={290}
           onCloseClick={() => setInfoOpen(false)}
         >
-          <div className="min-w-[180px] max-w-[240px] p-0.5 text-slate-900 font-sans">
+          <div className="min-w-[210px] max-w-[260px] p-0.5 text-slate-900 font-sans">
+            {place.photoUrl && !imgError && (
+              <div className="mb-2 aspect-[16/9] w-full overflow-hidden rounded-lg bg-slate-100">
+                <img
+                  src={place.photoUrl}
+                  alt={place.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
             <p className="text-sm font-bold leading-snug text-slate-900">{place.name}</p>
+            {typeof place.rating === 'number' && (
+              <p className="mt-0.5 text-[11px] font-semibold text-amber-700">
+                ★ {place.rating.toFixed(1)}
+                {typeof place.userRatingCount === 'number'
+                  ? ` (${place.userRatingCount.toLocaleString('id-ID')} ulasan Google)`
+                  : ''}
+              </p>
+            )}
             <p className="mt-1 text-xs text-slate-600 leading-relaxed">{place.address}</p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               {onRoutePlace && (
@@ -223,7 +255,12 @@ const PlaceMarkerItem: React.FC<PlaceMarkerItemProps> = ({
                 </button>
               )}
               <a
-                href={buildGoogleMapsSearchUrl(place.location, place.name)}
+                href={buildGoogleMapsSearchUrl(
+                  place.location,
+                  place.name,
+                  place.googleMapsUri,
+                  place.googlePlaceId
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"

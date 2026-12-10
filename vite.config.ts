@@ -21,8 +21,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'JelajahNusa — Wisata & Olahraga Hulu Sungai Utara',
-          short_name: 'JelajahNusa',
+          name: 'Jelajah HSU — Wisata & Olahraga Hulu Sungai Utara',
+          short_name: 'Jelajah HSU',
           description:
             'Peta destinasi wisata Kabupaten Hulu Sungai Utara dengan navigasi rute terbuka, ulasan pengguna, sarana olahraga publik, dan berita event berkala.',
           theme_color: '#0F4C3A',

@@ -48,16 +48,17 @@ interface AdminPlacesModalProps {
 
 const WISATA_SUBCATEGORIES = [
   'Semua Wisata',
-  'Alam & Taman',
-  'Budaya & Sejarah',
-  'Rekreasi Keluarga',
+  'Sejarah & Budaya',
+  'Wisata Alam & Rawa',
+  'Budaya & Kerajinan',
+  'Taman & Rekreasi Kota',
 ];
 
 const OLAHRAGA_SUBCATEGORIES = [
   'Semua Sarana',
-  'Lapangan & GOR',
-  'Pusat Kebugaran',
-  'Lintasan & Taman',
+  'Stadion & GOR',
+  'Lapangan & Arena Khusus',
+  'Renang, Lintasan & Publik',
 ];
 
 const FACILITY_PRESETS: Record<'wisata' | 'olahraga', string[]> = {

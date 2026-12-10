@@ -59,16 +59,17 @@ interface FilterOption {
 
 const WISATA_FILTERS: FilterOption[] = [
   {id: 'all-wisata', label: 'Semua Wisata'},
-  {id: 'alam', label: 'Alam & Taman'},
-  {id: 'budaya', label: 'Budaya & Sejarah'},
-  {id: 'rekreasi', label: 'Rekreasi Keluarga'},
+  {id: 'sejarah-budaya', label: 'Sejarah & Budaya'},
+  {id: 'alam-rawa', label: 'Wisata Alam & Rawa'},
+  {id: 'budaya-kerajinan', label: 'Budaya & Kerajinan'},
+  {id: 'taman-rekreasi', label: 'Taman & Rekreasi Kota'},
 ];
 
 const OLAHRAGA_FILTERS: FilterOption[] = [
   {id: 'all-olahraga', label: 'Semua Sarana'},
-  {id: 'lapangan', label: 'Lapangan & GOR'},
-  {id: 'gym', label: 'Pusat Kebugaran'},
-  {id: 'outdoor', label: 'Lintasan & Taman'},
+  {id: 'lapangan', label: 'Stadion & GOR'},
+  {id: 'arena', label: 'Lapangan & Arena Khusus'},
+  {id: 'outdoor', label: 'Renang, Lintasan & Publik'},
 ];
 
 const TRAVEL_MODES: Array<{key: TravelModeKey; label: string}> = [
@@ -106,6 +107,42 @@ function formatBusinessStatusLabel(status?: string | null): string | null {
   }
 }
 
+interface GoogleEnrichmentRecord {
+  rating?: number;
+  userRatingCount?: number;
+  googleMapsUri?: string;
+  weekdayDescriptions?: string[];
+  isOpenNow?: boolean | null;
+  photos: Array<{
+    url: string;
+    attribution?: {displayName: string; uri?: string};
+  }>;
+}
+
+const ALL_HSU_CENTER: LatLngPoint = {lat: -2.435, lng: 115.175};
+
+function matchesWisataFilter(subCategory: string, filterId: string, filterLabel: string): boolean {
+  if (filterId === 'all-wisata' || subCategory === 'Semua Wisata') return true;
+  if (subCategory === filterLabel) return true;
+  const legacyMap: Record<string, string> = {
+    'Budaya & Sejarah': 'sejarah-budaya',
+    'Alam & Taman': 'alam-rawa',
+    'Rekreasi Keluarga': 'taman-rekreasi',
+  };
+  return legacyMap[subCategory] === filterId;
+}
+
+function matchesOlahragaFilter(subCategory: string, filterId: string, filterLabel: string): boolean {
+  if (filterId === 'all-olahraga' || subCategory === 'Semua Sarana') return true;
+  if (subCategory === filterLabel) return true;
+  const legacyMap: Record<string, string> = {
+    'Lapangan & GOR': 'lapangan',
+    'Pusat Kebugaran': 'arena',
+    'Lintasan & Taman': 'outdoor',
+  };
+  return legacyMap[subCategory] === filterId;
+}
+
 export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   mode,
   customPlaces = [],
@@ -116,7 +153,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   onFocusedPlaceHandled,
 }) => {
   const filterOptions = mode === 'wisata' ? WISATA_FILTERS : OLAHRAGA_FILTERS;
-  const [selectedHubId, setSelectedHubId] = useState<string>('amuntai-tengah');
+  const [selectedHubId, setSelectedHubId] = useState<string>('all');
   const [selectedVillageKey, setSelectedVillageKey] = useState<string>('');
   const [resolvedAreaCenter, setResolvedAreaCenter] = useState<LatLngPoint | null>(null);
   const [showVillageDirectory, setShowVillageDirectory] = useState<boolean>(false);
@@ -125,14 +162,16 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   const [mapViewMode, setMapViewMode] = useState<'google' | 'multi-pin'>('google');
 
   const [osmPlaces, setOsmPlaces] = useState<CachedPlace[]>([]);
+  const [googleEnrichMap, setGoogleEnrichMap] = useState<Record<string, GoogleEnrichmentRecord>>({});
+  const [brokenCardPhotos, setBrokenCardPhotos] = useState<Record<string, boolean>>({});
   const [selectedPlace, setSelectedPlace] = useState<CachedPlace | null>(null);
   const [loadingPlaces, setLoadingPlaces] = useState<boolean>(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const fetchRequestIdRef = useRef<number>(0);
 
   // Map camera state
-  const [mapCenter, setMapCenter] = useState<LatLngPoint>({lat: -2.4177, lng: 115.2494});
-  const [mapZoom, setMapZoom] = useState<number>(13);
+  const [mapCenter, setMapCenter] = useState<LatLngPoint>(ALL_HSU_CENTER);
+  const [mapZoom, setMapZoom] = useState<number>(11);
 
   // Real-time GPS & navigation state
   const [userPosition, setUserPosition] = useState<LatLngPoint | null>(null);
@@ -162,6 +201,37 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   const [brokenProfilePhotos, setBrokenProfilePhotos] = useState<Record<string, boolean>>({});
   const profileSectionRef = useRef<HTMLDivElement | null>(null);
 
+  // Enrich places with live Google Maps Place Details & Photos
+  useEffect(() => {
+    const prioritized = [
+      ...customPlaces.filter((p) => p.category === mode),
+      ...customPlaces.filter((p) => p.category !== mode),
+    ];
+    const missingIds = Array.from(
+      new Set(
+        prioritized
+          .map((p) => p.googlePlaceId)
+          .filter((id): id is string => Boolean(id && !googleEnrichMap[id]))
+      )
+    ).slice(0, 36);
+    if (missingIds.length === 0) return;
+
+    let cancelled = false;
+    fetch(`/api/places/google-enrich?placeIds=${encodeURIComponent(missingIds.join(','))}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: {items?: Record<string, GoogleEnrichmentRecord>} | null) => {
+        if (!cancelled && data?.items && Object.keys(data.items).length > 0) {
+          setGoogleEnrichMap((prev) => ({...prev, ...data.items}));
+        }
+      })
+      .catch(() => {
+        // Optional live enrichment; seeded photo proxy URLs remain active
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [customPlaces, googleEnrichMap]);
+
   // Reset filter when mode switches between wisata <-> olahraga
   useEffect(() => {
     setActiveFilterId(mode === 'wisata' ? WISATA_FILTERS[0].id : OLAHRAGA_FILTERS[0].id);
@@ -173,23 +243,47 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     setActivePhotoIndex(0);
   }, [mode]);
 
+  const isAllHubs = selectedHubId === 'all';
   const activeHub = useMemo(
     () => HSU_HUBS.find((h) => h.id === selectedHubId) ?? HSU_HUBS[1],
     [selectedHubId]
   );
 
   const selectedVillage = useMemo(() => {
-    if (!selectedVillageKey) return null;
+    if (isAllHubs || !selectedVillageKey) return null;
     const [vType, ...rest] = selectedVillageKey.split('::');
     const vName = rest.join('::');
     return activeHub.villages.find((v) => v.type === vType && v.name === vName) ?? null;
-  }, [activeHub, selectedVillageKey]);
+  }, [activeHub, isAllHubs, selectedVillageKey]);
 
   const currentCenter = useMemo<LatLngPoint>(() => {
     if (userPosition) return userPosition;
     if (resolvedAreaCenter) return resolvedAreaCenter;
-    return activeHub.center;
-  }, [activeHub, resolvedAreaCenter, userPosition]);
+    return isAllHubs ? ALL_HSU_CENTER : activeHub.center;
+  }, [activeHub, isAllHubs, resolvedAreaCenter, userPosition]);
+
+  const enrichedCustomPlaces = useMemo(() => {
+    return customPlaces.map((cp) => {
+      const enrich = cp.googlePlaceId ? googleEnrichMap[cp.googlePlaceId] : undefined;
+      if (!enrich) return cp;
+      const livePhotos = enrich.photos.map((p) => p.url);
+      const liveAttrs = enrich.photos
+        .map((p) => p.attribution)
+        .filter((a): a is {displayName: string; uri?: string} => Boolean(a));
+      return {
+        ...cp,
+        rating: enrich.rating ?? cp.rating,
+        userRatingCount: enrich.userRatingCount ?? cp.userRatingCount,
+        googleMapsUri: enrich.googleMapsUri ?? cp.googleMapsUri,
+        weekdayDescriptions: enrich.weekdayDescriptions ?? cp.weekdayDescriptions,
+        isOpenNow: enrich.isOpenNow ?? cp.isOpenNow,
+        photoUrl: livePhotos[0] ?? cp.photoUrl,
+        photoUrls: livePhotos.length > 0 ? livePhotos : cp.photoUrls,
+        photoAttribution: liveAttrs[0] ?? cp.photoAttribution,
+        photoAttributions: liveAttrs.length > 0 ? liveAttrs : cp.photoAttributions,
+      };
+    });
+  }, [customPlaces, googleEnrichMap]);
 
   const matchingCustomPlaces = useMemo(() => {
     const activeFilter =
@@ -197,9 +291,9 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     const isAllFilter = activeFilterId === 'all-wisata' || activeFilterId === 'all-olahraga';
     const q = searchQuery.trim().toLowerCase();
 
-    return customPlaces.filter((cp) => {
+    return enrichedCustomPlaces.filter((cp) => {
       if (cp.category !== mode) return false;
-      if (cp.kecamatanId && cp.kecamatanId !== selectedHubId && !q) {
+      if (!isAllHubs && cp.kecamatanId && cp.kecamatanId !== selectedHubId && !q) {
         return false;
       }
       if (
@@ -209,21 +303,22 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
       ) {
         return false;
       }
-      if (
-        !isAllFilter &&
-        cp.subCategory !== activeFilter.label &&
-        cp.subCategory !== 'Semua Wisata' &&
-        cp.subCategory !== 'Semua Sarana'
-      ) {
-        return false;
+      if (!isAllFilter) {
+        if (mode === 'wisata') {
+          if (!matchesWisataFilter(cp.subCategory, activeFilterId, activeFilter.label)) {
+            return false;
+          }
+        } else if (!matchesOlahragaFilter(cp.subCategory, activeFilterId, activeFilter.label)) {
+          return false;
+        }
       }
       if (q) {
-        const hay = `${cp.name} ${cp.address} ${cp.kecamatanName ?? ''} ${cp.villageLabel ?? ''} ${cp.editorialSummary ?? ''}`.toLowerCase();
+        const hay = `${cp.name} ${cp.address} ${cp.subCategory} ${cp.kecamatanName ?? ''} ${cp.villageLabel ?? ''} ${cp.editorialSummary ?? ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [customPlaces, mode, selectedHubId, selectedVillage, activeFilterId, filterOptions, searchQuery]);
+  }, [enrichedCustomPlaces, mode, isAllHubs, selectedHubId, selectedVillage, activeFilterId, filterOptions, searchQuery]);
 
   const matchingOsmPlaces = useMemo(() => {
     const activeFilter =
@@ -236,7 +331,9 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
         !isAllFilter &&
         op.subCategory !== activeFilter.label &&
         op.subCategory !== 'Semua Wisata' &&
-        op.subCategory !== 'Semua Sarana'
+        op.subCategory !== 'Semua Sarana' &&
+        !(mode === 'wisata' && matchesWisataFilter(op.subCategory, activeFilterId, activeFilter.label)) &&
+        !(mode === 'olahraga' && matchesOlahragaFilter(op.subCategory, activeFilterId, activeFilter.label))
       ) {
         return false;
       }
@@ -246,7 +343,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
       }
       return true;
     });
-  }, [osmPlaces, activeFilterId, filterOptions, searchQuery]);
+  }, [osmPlaces, activeFilterId, filterOptions, searchQuery, mode]);
 
   const displayedPlaces = useMemo(() => {
     const seen: Record<string, boolean> = {};
@@ -274,10 +371,10 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
 
   useEffect(() => {
     if (!selectedVillage && !userPosition) {
-      setMapCenter(activeHub.center);
-      setMapZoom(13);
+      setMapCenter(isAllHubs ? ALL_HSU_CENTER : activeHub.center);
+      setMapZoom(isAllHubs ? 11 : 13);
     }
-  }, [activeHub, selectedVillage, userPosition]);
+  }, [activeHub, isAllHubs, selectedVillage, userPosition]);
 
   useEffect(() => {
     return () => {
@@ -429,11 +526,11 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     onFocusedPlaceHandled?.();
   }, [focusedPlace, handleSelectPlace, onFocusedPlaceHandled]);
 
-  // Keep selectedPlace synchronized if added, edited, or removed by admin
+  // Keep selectedPlace synchronized if added, edited, removed, or enriched
   useEffect(() => {
     if (!selectedPlace) return;
     const sanitizedId = sanitizeCustomPlaceId(selectedPlace.id);
-    const latest = customPlaces.find(
+    const latest = enrichedCustomPlaces.find(
       (cp) => cp.id === selectedPlace.id || cp.id === sanitizedId
     );
     if (selectedPlace.isAdminManaged && !latest) {
@@ -442,11 +539,13 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
       latest &&
       (latest.cachedAt !== selectedPlace.cachedAt ||
         latest.name !== selectedPlace.name ||
+        latest.rating !== selectedPlace.rating ||
+        latest.photoUrls?.length !== selectedPlace.photoUrls?.length ||
         !selectedPlace.isAdminManaged)
     ) {
       setSelectedPlace(latest);
     }
-  }, [customPlaces, selectedPlace]);
+  }, [enrichedCustomPlaces, selectedPlace]);
 
   // Compute route via free server OSRM proxy (with Haversine fallback)
   const handleComputeRoute = useCallback(
@@ -622,10 +721,12 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                 setSelectedHubId(e.target.value);
                 setSelectedVillageKey('');
                 setResolvedAreaCenter(null);
+                setShowVillageDirectory(false);
               }}
               aria-label="Pilih kecamatan di Hulu Sungai Utara"
               className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700"
             >
+              <option value="all">Semua Kecamatan (10 Kec. HSU)</option>
               {HSU_HUBS.map((hub) => (
                 <option key={hub.id} value={hub.id}>
                   Kec. {hub.label}
@@ -636,18 +737,25 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
             <select
               value={selectedVillageKey}
               onChange={(e) => setSelectedVillageKey(e.target.value)}
+              disabled={isAllHubs}
               aria-label="Pilih desa atau kelurahan"
-              className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-emerald-700"
             >
-              <option value="">Semua Desa / Kelurahan ({activeHub.villages.length})</option>
-              {activeHub.villages.map((v) => {
-                const key = `${v.type}::${v.name}`;
-                return (
-                  <option key={key} value={key}>
-                    {v.type === 'Kelurahan' ? 'Kel.' : 'Desa'} {v.name}
-                  </option>
-                );
-              })}
+              {isAllHubs ? (
+                <option value="">Semua Desa / Kelurahan HSU</option>
+              ) : (
+                <>
+                  <option value="">Semua Desa / Kelurahan ({activeHub.villages.length})</option>
+                  {activeHub.villages.map((v) => {
+                    const key = `${v.type}::${v.name}`;
+                    return (
+                      <option key={key} value={key}>
+                        {v.type === 'Kelurahan' ? 'Kel.' : 'Desa'} {v.name}
+                      </option>
+                    );
+                  })}
+                </>
+              )}
             </select>
 
             <button
@@ -735,9 +843,11 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
             <p className="text-slate-600">
               Cakupan aktif:{' '}
               <span className="font-semibold text-slate-900">
-                Kecamatan {activeHub.shortName}
+                {isAllHubs
+                  ? 'Seluruh Kabupaten Hulu Sungai Utara (10 Kecamatan)'
+                  : `Kecamatan ${activeHub.shortName}`}
               </span>{' '}
-              ({activeHub.summaryLabel})
+              {!isAllHubs && `(${activeHub.summaryLabel})`}
               {selectedVillage && (
                 <>
                   {' · '}
@@ -747,18 +857,20 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                 </>
               )}
             </p>
-            <button
-              type="button"
-              onClick={() => setShowVillageDirectory((prev) => !prev)}
-              className="font-semibold text-emerald-800 hover:text-emerald-950 underline cursor-pointer"
-            >
-              {showVillageDirectory
-                ? 'Tutup Daftar Desa & Kelurahan'
-                : `Lihat Daftar ${activeHub.villages.length} Desa/Kelurahan`}
-            </button>
+            {!isAllHubs && (
+              <button
+                type="button"
+                onClick={() => setShowVillageDirectory((prev) => !prev)}
+                className="font-semibold text-emerald-800 hover:text-emerald-950 underline cursor-pointer"
+              >
+                {showVillageDirectory
+                  ? 'Tutup Daftar Desa & Kelurahan'
+                  : `Lihat Daftar ${activeHub.villages.length} Desa/Kelurahan`}
+              </button>
+            )}
           </div>
 
-          {showVillageDirectory && (
+          {!isAllHubs && showVillageDirectory && (
             <div className="mt-3 rounded-lg border border-stone-200 bg-stone-50 p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="text-[11px] font-semibold text-slate-700">
@@ -856,6 +968,8 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
               displayedPlaces.map((place) => {
                 const distMeters = haversineDistanceMeters(currentCenter, place.location);
                 const isSelected = selectedPlace?.id === place.id;
+                const thumbUrl = place.photoUrl || place.photoUrls?.[0];
+                const isThumbBroken = thumbUrl ? brokenCardPhotos[`${place.id}:${thumbUrl}`] : true;
                 return (
                   <div
                     key={place.id}
@@ -868,31 +982,52 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                         void handleSelectPlace(place);
                       }
                     }}
-                    className={`p-4 transition-colors cursor-pointer ${
+                    className={`p-3.5 transition-colors cursor-pointer ${
                       isSelected ? 'bg-emerald-50/70' : 'hover:bg-stone-50'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-sm font-bold text-slate-900 line-clamp-1">
-                        {place.name}
-                      </h4>
-                      <span className="shrink-0 font-mono text-xs font-semibold text-emerald-800 tabular-nums">
-                        {formatDistance(distMeters)}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-600 line-clamp-2">{place.address}</p>
-                    <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
-                      <div className="flex items-center gap-2">
-                        <span>{place.subCategory}</span>
-                        {place.rating && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1 font-medium text-slate-800 tabular-nums">
-                              <Star className="h-3 w-3 fill-amber-400 text-amber-500" aria-hidden="true" />
-                              {place.rating.toFixed(1)}
-                            </span>
-                          </>
+                    <div className="flex items-start gap-3">
+                      <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-stone-100 flex items-center justify-center">
+                        {thumbUrl && !isThumbBroken ? (
+                          <img
+                            src={thumbUrl}
+                            alt={place.name}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setBrokenCardPhotos((prev) => ({
+                                ...prev,
+                                [`${place.id}:${thumbUrl}`]: true,
+                              }))
+                            }
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <MapPin className="h-5 w-5 text-emerald-700/60" aria-hidden="true" />
                         )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="text-sm font-bold text-slate-900 line-clamp-1">
+                            {place.name}
+                          </h4>
+                          <span className="shrink-0 font-mono text-xs font-semibold text-emerald-800 tabular-nums">
+                            {formatDistance(distMeters)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-600 line-clamp-2">{place.address}</p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                          <span className="font-medium text-emerald-900">{place.subCategory}</span>
+                          {typeof place.rating === 'number' && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-1 font-medium text-slate-800 tabular-nums">
+                                <Star className="h-3 w-3 fill-amber-400 text-amber-500" aria-hidden="true" />
+                                {place.rating.toFixed(1)}
+                              </span>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -912,7 +1047,9 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                 <span className="text-xs font-semibold text-slate-900 truncate">
                   {selectedPlace
                     ? `Google Maps · ${selectedPlace.name}`
-                    : `Google Maps · Kec. ${activeHub.shortName}`}
+                    : isAllHubs
+                      ? 'Google Maps · Kabupaten Hulu Sungai Utara'
+                      : `Google Maps · Kec. ${activeHub.shortName}`}
                 </span>
               </div>
 
@@ -953,7 +1090,12 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                           activeRoute.travelMode
                         )
                       : selectedPlace
-                        ? buildGoogleMapsSearchUrl(selectedPlace.location, selectedPlace.name)
+                        ? buildGoogleMapsSearchUrl(
+                            selectedPlace.location,
+                            selectedPlace.name,
+                            selectedPlace.googleMapsUri,
+                            selectedPlace.googlePlaceId
+                          )
                         : buildGoogleMapsSearchUrl(mapCenter)
                   }
                   target="_blank"
@@ -1031,7 +1173,8 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                 {displayedPlaces.length > 0 && (
                   <div className="mt-4 border-t border-neutral-100 pt-4">
                     <p className="text-xs font-medium text-neutral-500">
-                      Pilihan cepat {mode === 'wisata' ? 'wisata' : 'lokasi'} di Kec. {activeHub.shortName}:
+                      Pilihan cepat {mode === 'wisata' ? 'wisata' : 'lokasi'}{' '}
+                      {isAllHubs ? 'di Kabupaten HSU' : `di Kec. ${activeHub.shortName}`}:
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {displayedPlaces.slice(0, 4).map((p) => (
@@ -1057,12 +1200,19 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                     : selectedPlace.photoUrl
                       ? [selectedPlace.photoUrl]
                       : [];
-                const activePhoto = gallery[Math.min(activePhotoIndex, Math.max(0, gallery.length - 1))];
+                const clampedIndex = Math.min(activePhotoIndex, Math.max(0, gallery.length - 1));
+                const activePhoto = gallery[clampedIndex];
+                const activePhotoAttr =
+                  selectedPlace.photoAttributions?.[clampedIndex] ??
+                  selectedPlace.photoAttribution ??
+                  null;
                 const statusText = formatBusinessStatusLabel(selectedPlace.businessStatus);
                 const websiteSafe = safeExternalUrl(selectedPlace.websiteUri);
                 const googleMapsPlaceLink = buildGoogleMapsSearchUrl(
                   selectedPlace.location,
-                  selectedPlace.name
+                  selectedPlace.name,
+                  selectedPlace.googleMapsUri,
+                  selectedPlace.googlePlaceId
                 );
                 const googleMapsRouteLink = buildGoogleMapsDirectionsUrl(
                   selectedPlace.location,
@@ -1081,6 +1231,17 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>{selectedPlace.primaryTypeDisplayName ?? selectedPlace.subCategory}</span>
+                        {typeof selectedPlace.rating === 'number' && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
+                              ★ {selectedPlace.rating.toFixed(1)}
+                              {typeof selectedPlace.userRatingCount === 'number'
+                                ? ` (${selectedPlace.userRatingCount.toLocaleString('id-ID')})`
+                                : ''}
+                            </span>
+                          </>
+                        )}
                         {statusText && (
                           <>
                             <span aria-hidden="true">·</span>
@@ -1120,6 +1281,29 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                               )}
                             </div>
 
+                            {activePhoto && activePhoto.includes('/api/places/google-photo') && (
+                              <p className="text-[11px] text-neutral-500 leading-tight">
+                                Foto Google Maps
+                                {activePhotoAttr?.displayName && (
+                                  <>
+                                    {' · © '}
+                                    {activePhotoAttr.uri ? (
+                                      <a
+                                        href={activePhotoAttr.uri}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="underline hover:text-neutral-800"
+                                      >
+                                        {activePhotoAttr.displayName}
+                                      </a>
+                                    ) : (
+                                      <span>{activePhotoAttr.displayName}</span>
+                                    )}
+                                  </>
+                                )}
+                              </p>
+                            )}
+
                             {gallery.length > 1 && (
                               <div className="grid grid-cols-4 gap-1.5">
                                 {gallery.map((photoSrc, idx) => (
@@ -1128,18 +1312,25 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                                     type="button"
                                     onClick={() => setActivePhotoIndex(idx)}
                                     aria-label={`Lihat foto ${idx + 1} ${selectedPlace.name}`}
-                                    className={`aspect-[4/3] overflow-hidden rounded-lg border transition-all cursor-pointer ${
+                                    className={`aspect-[4/3] overflow-hidden rounded-lg border transition-all cursor-pointer bg-neutral-100 flex items-center justify-center ${
                                       activePhotoIndex === idx
                                         ? 'border-emerald-700 ring-2 ring-emerald-700/30'
                                         : 'border-neutral-200 opacity-80 hover:opacity-100'
                                     }`}
                                   >
-                                    <img
-                                      src={photoSrc}
-                                      alt={`${selectedPlace.name} ${idx + 1}`}
-                                      referrerPolicy="no-referrer"
-                                      className="h-full w-full object-cover"
-                                    />
+                                    {!brokenProfilePhotos[photoSrc] ? (
+                                      <img
+                                        src={photoSrc}
+                                        alt={`${selectedPlace.name} ${idx + 1}`}
+                                        referrerPolicy="no-referrer"
+                                        onError={() =>
+                                          setBrokenProfilePhotos((prev) => ({...prev, [photoSrc]: true}))
+                                        }
+                                        className="h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      <ImageOff className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
+                                    )}
                                   </button>
                                 ))}
                               </div>

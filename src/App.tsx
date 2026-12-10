@@ -123,7 +123,7 @@ export default function App() {
               onClick={() => setActiveTab('dashboard')}
               className="font-display text-lg font-extrabold tracking-tight text-neutral-950 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 rounded-md"
             >
-              JelajahNusa
+              Jelajah HSU
             </button>
 
             {/* Clean Single-Line Nav Links */}
@@ -215,7 +215,7 @@ export default function App() {
         <footer className="hidden md:block border-t border-neutral-200/80 bg-white">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 lg:px-8 py-5 text-xs text-neutral-500">
             <p>
-              JelajahNusa · Kabupaten Hulu Sungai Utara — Peta Wisata, Olahraga Publik &amp; Warta Kegiatan
+              Jelajah HSU · Kabupaten Hulu Sungai Utara — Peta Wisata, Olahraga Publik &amp; Warta Kegiatan
             </p>
             <p>
               Tampilan peta terhubung ke{' '}

@@ -41,7 +41,7 @@ export const PWAInstallButton: React.FC = () => {
               <div className="sm:hidden mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-300" />
               <div className="flex items-start justify-between gap-4">
                 <h3 className="font-display text-base font-bold text-neutral-950">
-                  Pasang JelajahNusa di iPhone / iPad
+                  Pasang Jelajah HSU di iPhone / iPad
                 </h3>
                 <button
                   type="button"
