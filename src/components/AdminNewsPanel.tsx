@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type {EventDisplayMode, PeriodicEvent} from '../types';
 import {formatIndonesianDate} from '../lib/geo';
-import {getAdminAuthHeaders} from '../lib/firebase';
+import {getAdminAuthHeaders} from '../lib/adminAuth';
 
 function safeExternalUrl(raw?: string): string | null {
   if (!raw) return null;

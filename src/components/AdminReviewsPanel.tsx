@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import type {CommunityReview} from '../types';
 import {formatIndonesianDate} from '../lib/geo';
-import {getAdminAuthHeaders} from '../lib/firebase';
+import {getAdminAuthHeaders} from '../lib/adminAuth';
 
 export const AdminReviewsPanel: React.FC = () => {
   const [reviews, setReviews] = useState<CommunityReview[]>([]);

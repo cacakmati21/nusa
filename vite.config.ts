@@ -24,7 +24,7 @@ export default defineConfig(() => {
           name: 'JelajahNusa — Wisata & Olahraga Hulu Sungai Utara',
           short_name: 'JelajahNusa',
           description:
-            'Peta destinasi wisata Kabupaten Hulu Sungai Utara dengan navigasi real-time, ulasan pengguna, sarana olahraga publik, dukungan offline lokasi terpencil, dan berita event berkala.',
+            'Peta destinasi wisata Kabupaten Hulu Sungai Utara dengan navigasi rute terbuka, ulasan pengguna, sarana olahraga publik, dan berita event berkala.',
           theme_color: '#0F4C3A',
           background_color: '#FAFAF9',
           display: 'standalone',
@@ -85,7 +85,7 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /\/api\/(events|reviews).*/i,
+              urlPattern: /\/api\/(events|reviews|places).*/i,
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'api-community-cache',

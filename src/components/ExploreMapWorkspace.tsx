@@ -1,16 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
-  AdvancedMarker,
-  APILoadingStatus,
-  InfoWindow,
-  Map as GoogleMap,
-  Pin,
-  useAdvancedMarkerRef,
-  useApiLoadingStatus,
-  useMap,
-  useMapsLibrary,
-} from '@vis.gl/react-google-maps';
-import {
   Clock,
   Compass,
   ExternalLink,
@@ -34,26 +23,21 @@ import type {
   CachedPlace,
   CachedRoute,
   CommunityReview,
-  GooglePlaceReview,
   LatLngPoint,
   TravelModeKey,
 } from '../types';
 import {HSU_HUBS} from '../types';
 import {
-  describeMapsErrorCode,
-  describePlacesError,
   formatDistance,
   formatDuration,
   formatIndonesianDate,
   haversineDistanceMeters,
-  isQuotaError,
 } from '../lib/geo';
 import {sanitizeCustomPlaceId} from '../lib/customPlacesService';
+import {LeafletMapView} from './LeafletMapView';
 
 interface ExploreMapWorkspaceProps {
   mode: 'wisata' | 'olahraga';
-  mapsApiAvailable?: boolean;
-  mapErrorCode?: string | null;
   customPlaces?: CachedPlace[];
   isAdmin?: boolean;
   onOpenAdmin?: () => void;
@@ -65,62 +49,20 @@ interface ExploreMapWorkspaceProps {
 interface FilterOption {
   id: string;
   label: string;
-  includedPrimaryTypes: string[];
-  textHint: string;
 }
 
 const WISATA_FILTERS: FilterOption[] = [
-  {
-    id: 'all-wisata',
-    label: 'Semua Wisata',
-    includedPrimaryTypes: ['tourist_attraction', 'park', 'museum'],
-    textHint: 'destinasi wisata alam budaya',
-  },
-  {
-    id: 'alam',
-    label: 'Alam & Taman',
-    includedPrimaryTypes: ['park', 'national_park', 'campground'],
-    textHint: 'wisata alam pantai taman nasional',
-  },
-  {
-    id: 'budaya',
-    label: 'Budaya & Sejarah',
-    includedPrimaryTypes: ['museum', 'historical_landmark', 'art_gallery'],
-    textHint: 'museum cagar budaya sejarah',
-  },
-  {
-    id: 'rekreasi',
-    label: 'Rekreasi Keluarga',
-    includedPrimaryTypes: ['amusement_park', 'zoo', 'aquarium'],
-    textHint: 'taman rekreasi keluarga',
-  },
+  {id: 'all-wisata', label: 'Semua Wisata'},
+  {id: 'alam', label: 'Alam & Taman'},
+  {id: 'budaya', label: 'Budaya & Sejarah'},
+  {id: 'rekreasi', label: 'Rekreasi Keluarga'},
 ];
 
 const OLAHRAGA_FILTERS: FilterOption[] = [
-  {
-    id: 'all-olahraga',
-    label: 'Semua Sarana',
-    includedPrimaryTypes: ['sports_complex', 'stadium', 'fitness_center', 'park'],
-    textHint: 'sarana olahraga publik lapangan GOR pusat kebugaran',
-  },
-  {
-    id: 'lapangan',
-    label: 'Lapangan & GOR',
-    includedPrimaryTypes: ['stadium', 'sports_complex', 'sports_club'],
-    textHint: 'lapangan olahraga GOR stadion futsal basket',
-  },
-  {
-    id: 'gym',
-    label: 'Pusat Kebugaran',
-    includedPrimaryTypes: ['fitness_center', 'gym'],
-    textHint: 'pusat kebugaran gym fitness',
-  },
-  {
-    id: 'outdoor',
-    label: 'Lintasan & Taman',
-    includedPrimaryTypes: ['park', 'swimming_pool'],
-    textHint: 'taman olahraga jogging track kolam renang umum',
-  },
+  {id: 'all-olahraga', label: 'Semua Sarana'},
+  {id: 'lapangan', label: 'Lapangan & GOR'},
+  {id: 'gym', label: 'Pusat Kebugaran'},
+  {id: 'outdoor', label: 'Lintasan & Taman'},
 ];
 
 const TRAVEL_MODES: Array<{key: TravelModeKey; label: string}> = [
@@ -130,21 +72,6 @@ const TRAVEL_MODES: Array<{key: TravelModeKey; label: string}> = [
   {key: 'BICYCLING', label: 'Sepeda'},
   {key: 'TRANSIT', label: 'Transit'},
 ];
-
-function extractLatLng(loc: google.maps.LatLng | google.maps.LatLngLiteral | null | undefined): LatLngPoint | null {
-  if (!loc) return null;
-  if (typeof (loc as google.maps.LatLng).lat === 'function') {
-    return {
-      lat: (loc as google.maps.LatLng).lat(),
-      lng: (loc as google.maps.LatLng).lng(),
-    };
-  }
-  const lit = loc as google.maps.LatLngLiteral;
-  if (typeof lit.lat === 'number' && typeof lit.lng === 'number') {
-    return {lat: lit.lat, lng: lit.lng};
-  }
-  return null;
-}
 
 function safeExternalUrl(raw?: string): string | null {
   if (!raw) return null;
@@ -173,92 +100,8 @@ function formatBusinessStatusLabel(status?: string | null): string | null {
   }
 }
 
-function mapPlaceToRecord(
-  place: google.maps.places.Place,
-  mode: 'wisata' | 'olahraga',
-  subCategory: string,
-  isOpenNow: boolean | null = null
-): CachedPlace | null {
-  const pt = extractLatLng(place.location);
-  if (!pt || !place.id) return null;
-
-  const photoUrls: string[] = [];
-  let photoAttribution: CachedPlace['photoAttribution'] = null;
-  if (place.photos && place.photos.length > 0) {
-    for (const ph of place.photos.slice(0, 4)) {
-      try {
-        const uri = ph.getURI({maxWidth: 800, maxHeight: 520});
-        if (uri) photoUrls.push(uri);
-      } catch {
-        // Ignore individual photo URI failure
-      }
-    }
-    const attr = place.photos[0].authorAttributions?.[0];
-    if (attr?.displayName) {
-      photoAttribution = {displayName: attr.displayName, uri: attr.uri ?? undefined};
-    }
-  }
-
-  const facilityHighlights: string[] = [];
-  if (place.parkingOptions?.hasFreeParkingLot === true) {
-    facilityHighlights.push('Area parkir gratis');
-  }
-  if (place.parkingOptions?.hasFreeStreetParking === true) {
-    facilityHighlights.push('Parkir tepi jalan gratis');
-  }
-  if (place.parkingOptions?.hasFreeGarageParking === true) {
-    facilityHighlights.push('Parkir gedung gratis');
-  }
-  if (place.accessibilityOptions?.hasWheelchairAccessibleEntrance === true) {
-    facilityHighlights.push('Akses pintu kursi roda');
-  }
-  if (place.accessibilityOptions?.hasWheelchairAccessibleParking === true) {
-    facilityHighlights.push('Parkir ramah kursi roda');
-  }
-  if (place.accessibilityOptions?.hasWheelchairAccessibleRestroom === true) {
-    facilityHighlights.push('Toilet ramah kursi roda');
-  }
-
-  const googleReviews: GooglePlaceReview[] = (place.reviews ?? []).map((rev) => ({
-    rating: rev.rating ?? undefined,
-    text: rev.text ?? undefined,
-    relativePublishTimeDescription: rev.relativePublishTimeDescription ?? undefined,
-    authorName: rev.authorAttribution?.displayName ?? 'Pengguna Google Maps',
-    authorUri: rev.authorAttribution?.uri ?? undefined,
-    authorPhotoUri: rev.authorAttribution?.photoURI ?? undefined,
-  }));
-
-  return {
-    id: place.id,
-    name: place.displayName ?? 'Lokasi Tanpa Nama',
-    address: place.formattedAddress ?? 'Alamat belum tersedia',
-    location: pt,
-    category: mode,
-    subCategory,
-    primaryType: place.primaryType ?? undefined,
-    primaryTypeDisplayName: place.primaryTypeDisplayName ?? undefined,
-    businessStatus: place.businessStatus ?? undefined,
-    rating: typeof place.rating === 'number' ? place.rating : undefined,
-    userRatingCount: typeof place.userRatingCount === 'number' ? place.userRatingCount : undefined,
-    isOpenNow,
-    weekdayDescriptions: place.regularOpeningHours?.weekdayDescriptions ?? undefined,
-    editorialSummary: place.editorialSummary ?? undefined,
-    nationalPhoneNumber: place.nationalPhoneNumber ?? undefined,
-    websiteUri: place.websiteURI ?? undefined,
-    googleMapsUri: place.googleMapsURI ?? undefined,
-    photoUrl: photoUrls[0],
-    photoUrls: photoUrls.length > 0 ? photoUrls : undefined,
-    photoAttribution,
-    facilityHighlights: facilityHighlights.length > 0 ? facilityHighlights : undefined,
-    googleReviews: googleReviews.length > 0 ? googleReviews : undefined,
-    cachedAt: new Date().toISOString(),
-  };
-}
-
 export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   mode,
-  mapsApiAvailable = true,
-  mapErrorCode = null,
   customPlaces = [],
   isAdmin = false,
   onOpenAdmin,
@@ -266,30 +109,6 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   focusedPlace = null,
   onFocusedPlaceHandled,
 }) => {
-  const map = useMap();
-  const apiStatus = useApiLoadingStatus();
-  const placesLib = useMapsLibrary('places');
-  const routesLib = useMapsLibrary('routes');
-
-  const mapsUnavailable =
-    !mapsApiAvailable ||
-    apiStatus === APILoadingStatus.AUTH_FAILURE ||
-    apiStatus === APILoadingStatus.FAILED;
-
-  const mapsUnavailableMessage = useMemo(() => {
-    if (!mapsUnavailable) return null;
-    if (!mapsApiAvailable) return describeMapsErrorCode('MISSING_KEY');
-    if (mapErrorCode) {
-      return (
-        describeMapsErrorCode(mapErrorCode) ??
-        'Layanan Google Maps mengalami kendala autentikasi atau jaringan.'
-      );
-    }
-    return describeMapsErrorCode(
-      apiStatus === APILoadingStatus.AUTH_FAILURE ? 'AUTH_FAILURE' : 'LOAD_FAILED'
-    );
-  }, [mapsUnavailable, mapsApiAvailable, mapErrorCode, apiStatus]);
-
   const filterOptions = mode === 'wisata' ? WISATA_FILTERS : OLAHRAGA_FILTERS;
   const [selectedHubId, setSelectedHubId] = useState<string>('amuntai-tengah');
   const [selectedVillageKey, setSelectedVillageKey] = useState<string>('');
@@ -298,13 +117,17 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   const [activeFilterId, setActiveFilterId] = useState<string>(filterOptions[0].id);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const [places, setPlaces] = useState<CachedPlace[]>([]);
+  const [osmPlaces, setOsmPlaces] = useState<CachedPlace[]>([]);
   const [selectedPlace, setSelectedPlace] = useState<CachedPlace | null>(null);
   const [loadingPlaces, setLoadingPlaces] = useState<boolean>(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const fetchRequestIdRef = useRef<number>(0);
 
-  // Real-time location & navigation state
+  // Map camera state
+  const [mapCenter, setMapCenter] = useState<LatLngPoint>({lat: -2.4177, lng: 115.2494});
+  const [mapZoom, setMapZoom] = useState<number>(13);
+
+  // Real-time GPS & navigation state
   const [userPosition, setUserPosition] = useState<LatLngPoint | null>(null);
   const [gpsActive, setGpsActive] = useState<boolean>(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
@@ -314,23 +137,20 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
   const [activeRoute, setActiveRoute] = useState<CachedRoute | null>(null);
   const [computingRoute, setComputingRoute] = useState<boolean>(false);
   const [routeError, setRouteError] = useState<string | null>(null);
-  const polylinesRef = useRef<google.maps.Polyline[]>([]);
 
   // Live navigation simulation along computed route
   const [navSimRunning, setNavSimRunning] = useState<boolean>(false);
   const [navSimIndex, setNavSimIndex] = useState<number>(0);
 
-  // Reviews state (Google + Community)
+  // Community reviews & gallery state
   const [communityReviews, setCommunityReviews] = useState<CommunityReview[]>([]);
-  const [loadingDetails, setLoadingDetails] = useState<boolean>(false);
+  const [loadingReviews, setLoadingReviews] = useState<boolean>(false);
   const [reviewAuthor, setReviewAuthor] = useState<string>('');
   const [reviewRating, setReviewRating] = useState<number>(5);
   const [reviewComment, setReviewComment] = useState<string>('');
   const [submittingReview, setSubmittingReview] = useState<boolean>(false);
   const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
 
-  const [markerRef, selectedMarker] = useAdvancedMarkerRef();
-  const [infoWindowOpen, setInfoWindowOpen] = useState<boolean>(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState<number>(0);
   const [brokenProfilePhotos, setBrokenProfilePhotos] = useState<Record<string, boolean>>({});
   const profileSectionRef = useRef<HTMLDivElement | null>(null);
@@ -340,12 +160,14 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     setActiveFilterId(mode === 'wisata' ? WISATA_FILTERS[0].id : OLAHRAGA_FILTERS[0].id);
     setSearchQuery('');
     setSelectedPlace(null);
-    setInfoWindowOpen(false);
+    setActiveRoute(null);
+    setNavSimRunning(false);
+    setNavSimIndex(0);
     setActivePhotoIndex(0);
   }, [mode]);
 
   const activeHub = useMemo(
-    () => HSU_HUBS.find((h) => h.id === selectedHubId) ?? HSU_HUBS[0],
+    () => HSU_HUBS.find((h) => h.id === selectedHubId) ?? HSU_HUBS[1],
     [selectedHubId]
   );
 
@@ -396,6 +218,29 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     });
   }, [customPlaces, mode, selectedHubId, selectedVillage, activeFilterId, filterOptions, searchQuery]);
 
+  const matchingOsmPlaces = useMemo(() => {
+    const activeFilter =
+      filterOptions.find((f) => f.id === activeFilterId) ?? filterOptions[0];
+    const isAllFilter = activeFilterId === 'all-wisata' || activeFilterId === 'all-olahraga';
+    const q = searchQuery.trim().toLowerCase();
+
+    return osmPlaces.filter((op) => {
+      if (
+        !isAllFilter &&
+        op.subCategory !== activeFilter.label &&
+        op.subCategory !== 'Semua Wisata' &&
+        op.subCategory !== 'Semua Sarana'
+      ) {
+        return false;
+      }
+      if (q) {
+        const hay = `${op.name} ${op.address} ${op.subCategory}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [osmPlaces, activeFilterId, filterOptions, searchQuery]);
+
   const displayedPlaces = useMemo(() => {
     const seen: Record<string, boolean> = {};
     const merged: CachedPlace[] = [];
@@ -403,11 +248,11 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
       seen[cp.id] = true;
       merged.push(cp);
     }
-    for (const gp of places) {
-      const sanitizedId = sanitizeCustomPlaceId(gp.id);
-      if (!seen[gp.id] && !seen[sanitizedId]) {
-        seen[gp.id] = true;
-        merged.push(gp);
+    for (const op of matchingOsmPlaces) {
+      const sanitizedId = sanitizeCustomPlaceId(op.id);
+      if (!seen[op.id] && !seen[sanitizedId]) {
+        seen[op.id] = true;
+        merged.push(op);
       }
     }
     if (mode === 'olahraga') {
@@ -418,32 +263,23 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
       );
     }
     return merged;
-  }, [matchingCustomPlaces, places, mode, currentCenter]);
+  }, [matchingCustomPlaces, matchingOsmPlaces, mode, currentCenter]);
 
   useEffect(() => {
-    if (!map) return;
-    if (!selectedVillage && !activeHub.resolveViaPlaces) {
-      map.panTo(activeHub.center);
-      map.setZoom(13);
+    if (!selectedVillage && !userPosition) {
+      setMapCenter(activeHub.center);
+      setMapZoom(13);
     }
-  }, [activeHub, selectedVillage, map]);
-
-  // Clear polylines helper
-  const clearPolylines = useCallback(() => {
-    polylinesRef.current.forEach((p) => p.setMap(null));
-    polylinesRef.current = [];
-  }, []);
+  }, [activeHub, selectedVillage, userPosition]);
 
   useEffect(() => {
     return () => {
-      clearPolylines();
       if (watchIdRef.current !== null && 'geolocation' in navigator) {
         navigator.geolocation.clearWatch(watchIdRef.current);
       }
     };
-  }, [clearPolylines]);
+  }, []);
 
-  // Real-time GPS toggle
   const toggleLiveGps = useCallback(() => {
     if (!('geolocation' in navigator)) {
       setGpsError('Perangkat tidak mendukung geolokasi GPS.');
@@ -461,9 +297,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
       (pos) => {
         const pt = {lat: pos.coords.latitude, lng: pos.coords.longitude};
         setUserPosition(pt);
-        if (map) {
-          map.panTo(pt);
-        }
+        setMapCenter(pt);
       },
       (err) => {
         setGpsError(
@@ -475,304 +309,106 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
       },
       {enableHighAccuracy: true, maximumAge: 5000, timeout: 10000}
     );
-  }, [gpsActive, map]);
+  }, [gpsActive]);
 
-  // Search places via Google Places API (New)
+  // Discover supplementary places via free OpenStreetMap Nominatim + Overpass server endpoint
   const fetchPlaces = useCallback(
     async (customQuery?: string) => {
-      if (mapsUnavailable) {
-        setLoadingPlaces(false);
-        setSearchError(
-          mapsUnavailableMessage ??
-            'Layanan Google Maps tidak dapat dimuat. Silakan muat ulang halaman atau periksa kunci API.'
-        );
-        return;
-      }
-      if (!placesLib) return;
-
       const reqId = ++fetchRequestIdRef.current;
       setLoadingPlaces(true);
       setSearchError(null);
 
-      const filterObj =
-        filterOptions.find((f) => f.id === activeFilterId) ?? filterOptions[0];
-      const hub = HSU_HUBS.find((h) => h.id === selectedHubId) ?? HSU_HUBS[0];
+      const hub = HSU_HUBS.find((h) => h.id === selectedHubId) ?? HSU_HUBS[1];
+      const baseCenter = userPosition ?? hub.center;
+      const queryText = (customQuery ?? searchQuery).trim();
 
       try {
-        let areaCenter: LatLngPoint = hub.center;
+        const params = new URLSearchParams({
+          mode,
+          lat: String(baseCenter.lat),
+          lng: String(baseCenter.lng),
+          hubId: hub.id,
+          hubName: hub.shortName,
+        });
+        if (selectedVillage) {
+          params.set('villageName', `${selectedVillage.type} ${selectedVillage.name}`);
+        }
+        if (queryText) {
+          params.set('q', queryText);
+        }
 
-        // Resolve real coordinates via Google Places when selecting a Desa/Kelurahan or a Kecamatan without fixed center
-        if (selectedVillage || hub.resolveViaPlaces) {
-          try {
-            const areaQuery = selectedVillage
-              ? `${selectedVillage.type} ${selectedVillage.name}, Kecamatan ${hub.shortName}, Kabupaten Hulu Sungai Utara, Kalimantan Selatan`
-              : `Kecamatan ${hub.shortName}, Kabupaten Hulu Sungai Utara, Kalimantan Selatan`;
-            const {places: areaHits} = await placesLib.Place.searchByText({
-              textQuery: areaQuery,
-              fields: ['location', 'displayName'],
-              maxResultCount: 1,
-              language: 'id',
-              region: 'id',
-            });
-            const areaLoc = extractLatLng(areaHits?.[0]?.location);
-            if (areaLoc) {
-              areaCenter = areaLoc;
-              setResolvedAreaCenter(areaLoc);
-              if (map && !userPosition) {
-                map.panTo(areaLoc);
-                map.setZoom(selectedVillage ? 14 : 13);
-              }
-            }
-          } catch (geoErr) {
-            if (isQuotaError(geoErr)) throw geoErr;
+        const res = await fetch(`/api/places/discover?${params.toString()}`);
+        if (!res.ok) {
+          throw new Error('Gagal memuat data OpenStreetMap.');
+        }
+
+        const data = (await res.json()) as {
+          places?: CachedPlace[];
+          resolvedCenter?: LatLngPoint | null;
+        };
+
+        if (reqId !== fetchRequestIdRef.current) return;
+
+        if (data.resolvedCenter) {
+          setResolvedAreaCenter(data.resolvedCenter);
+          if (!userPosition) {
+            setMapCenter(data.resolvedCenter);
+            setMapZoom(selectedVillage ? 14 : 13);
           }
-        } else {
+        } else if (!selectedVillage && !queryText) {
           setResolvedAreaCenter(null);
         }
 
-        const searchCenter = userPosition ?? areaCenter;
-        const areaText = selectedVillage
-          ? `${selectedVillage.type} ${selectedVillage.name}, Kecamatan ${hub.shortName}, Hulu Sungai Utara`
-          : `Kecamatan ${hub.shortName}, Hulu Sungai Utara`;
-
-        const fields = [
-          'id',
-          'displayName',
-          'location',
-          'formattedAddress',
-          'primaryType',
-          'rating',
-          'userRatingCount',
-          'googleMapsURI',
-        ];
-
-        const queryText = (customQuery ?? searchQuery).trim();
-        let fetchedPlaces: google.maps.places.Place[] = [];
-
-        if (queryText.length > 0) {
-          const {places: textResults} = await placesLib.Place.searchByText({
-            textQuery: `${queryText} ${mode === 'olahraga' ? 'olahraga ' : ''}${areaText}`.trim(),
-            fields,
-            locationBias: {center: searchCenter, radius: 22000},
-            maxResultCount: 12,
-            language: 'id',
-            region: 'id',
-          });
-          fetchedPlaces = textResults ?? [];
-        } else if (selectedVillage) {
-          const {places: villageResults} = await placesLib.Place.searchByText({
-            textQuery: `${filterObj.textHint} di ${areaText}`,
-            fields,
-            locationBias: {center: searchCenter, radius: 15000},
-            maxResultCount: 12,
-            language: 'id',
-            region: 'id',
-          });
-          fetchedPlaces = villageResults ?? [];
-          if (fetchedPlaces.length < 3) {
-            const {places: districtResults} = await placesLib.Place.searchByText({
-              textQuery: `${filterObj.textHint} Kecamatan ${hub.shortName} Hulu Sungai Utara`,
-              fields,
-              locationBias: {center: searchCenter, radius: 18000},
-              maxResultCount: 12,
-              language: 'id',
-              region: 'id',
-            });
-            const seen: Record<string, boolean> = {};
-            for (const p of fetchedPlaces) {
-              if (p.id) seen[p.id] = true;
-            }
-            for (const p of districtResults ?? []) {
-              if (p.id && !seen[p.id]) {
-                seen[p.id] = true;
-                fetchedPlaces.push(p);
-              }
-            }
-          }
-        } else {
-          try {
-            const {places: nearbyResults} = await placesLib.Place.searchNearby({
-              fields,
-              locationRestriction: {
-                center: searchCenter,
-                radius: mode === 'olahraga' ? 10000 : 20000,
-              },
-              includedPrimaryTypes: filterObj.includedPrimaryTypes,
-              maxResultCount: 12,
-              rankPreference:
-                mode === 'olahraga'
-                  ? placesLib.SearchNearbyRankPreference.DISTANCE
-                  : placesLib.SearchNearbyRankPreference.POPULARITY,
-              language: 'id',
-              region: 'id',
-            });
-            fetchedPlaces = nearbyResults ?? [];
-          } catch (nearbyErr) {
-            if (isQuotaError(nearbyErr)) throw nearbyErr;
-            fetchedPlaces = [];
-          }
-
-          if (fetchedPlaces.length < 3) {
-            const {places: fallbackResults} = await placesLib.Place.searchByText({
-              textQuery: `${filterObj.textHint} Kecamatan ${hub.shortName} Hulu Sungai Utara`,
-              fields,
-              locationBias: {center: searchCenter, radius: 22000},
-              maxResultCount: 12,
-              language: 'id',
-              region: 'id',
-            });
-            const seen: Record<string, boolean> = {};
-            for (const p of fetchedPlaces) {
-              if (p.id) seen[p.id] = true;
-            }
-            for (const p of fallbackResults ?? []) {
-              if (p.id && !seen[p.id]) {
-                seen[p.id] = true;
-                fetchedPlaces.push(p);
-              }
-            }
-          }
-        }
-
-        const mapped = fetchedPlaces
-          .map((p) => mapPlaceToRecord(p, mode, filterObj.label))
-          .filter((p): p is CachedPlace => p !== null);
-
-        // Sort sports facilities strictly by distance from user/center
+        const discovered = Array.isArray(data.places) ? data.places : [];
         if (mode === 'olahraga') {
-          mapped.sort(
+          const refCenter = userPosition ?? data.resolvedCenter ?? hub.center;
+          discovered.sort(
             (a, b) =>
-              haversineDistanceMeters(searchCenter, a.location) -
-              haversineDistanceMeters(searchCenter, b.location)
+              haversineDistanceMeters(refCenter, a.location) -
+              haversineDistanceMeters(refCenter, b.location)
           );
         }
-
+        setOsmPlaces(discovered);
+      } catch {
         if (reqId !== fetchRequestIdRef.current) return;
-        setPlaces(mapped);
-        if (map && mapped.length > 0 && !selectedVillage) {
-          map.panTo(mapped[0].location);
-        }
-      } catch (err) {
-        if (reqId !== fetchRequestIdRef.current) return;
-        console.error('Google Places search failed:', err);
-        if (isQuotaError(err)) {
-          window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-        }
-        setSearchError(describePlacesError(err, mapErrorCode));
+        // Curated directory remains fully functional even if Overpass is temporarily slow
+        setOsmPlaces([]);
+        setSearchError(null);
       } finally {
         if (reqId === fetchRequestIdRef.current) {
           setLoadingPlaces(false);
         }
       }
     },
-    [
-      mapsUnavailable,
-      mapsUnavailableMessage,
-      mapErrorCode,
-      placesLib,
-      filterOptions,
-      activeFilterId,
-      selectedHubId,
-      selectedVillage,
-      userPosition,
-      searchQuery,
-      mode,
-      map,
-    ]
+    [mode, selectedHubId, selectedVillage, userPosition, searchQuery]
   );
 
   useEffect(() => {
-    if (!filterOptions.some((f) => f.id === activeFilterId)) return;
-    if (placesLib || mapsUnavailable) {
-      void fetchPlaces();
-    }
-  }, [
-    placesLib,
-    mapsUnavailable,
-    mode,
-    activeFilterId,
-    selectedHubId,
-    selectedVillageKey,
-    filterOptions,
-    fetchPlaces,
-  ]);
+    void fetchPlaces();
+  }, [mode, selectedHubId, selectedVillageKey]);
 
-  // Load place details (reviews, photos, hours, contact, facilities) & community reviews when selecting a place
-  const handleSelectPlace = useCallback(
-    async (place: CachedPlace) => {
-      setSelectedPlace(place);
-      setActivePhotoIndex(0);
-      setInfoWindowOpen(true);
-      setReviewFeedback(null);
-      if (map) {
-        map.panTo(place.location);
-        map.setZoom(15);
-      }
+  const handleSelectPlace = useCallback(async (place: CachedPlace) => {
+    setSelectedPlace(place);
+    setActivePhotoIndex(0);
+    setReviewFeedback(null);
+    setMapCenter(place.location);
+    setMapZoom(15);
 
-      // Fetch community reviews from Express API
-      try {
-        const res = await fetch(`/api/reviews?placeId=${encodeURIComponent(place.id)}`);
-        if (res.ok) {
-          const data = (await res.json()) as {reviews?: CommunityReview[]};
-          setCommunityReviews(data.reviews ?? []);
-        } else {
-          setCommunityReviews([]);
-        }
-      } catch {
+    setLoadingReviews(true);
+    try {
+      const res = await fetch(`/api/reviews?placeId=${encodeURIComponent(place.id)}`);
+      if (res.ok) {
+        const data = (await res.json()) as {reviews?: CommunityReview[]};
+        setCommunityReviews(data.reviews ?? []);
+      } else {
         setCommunityReviews([]);
       }
-
-      // Fetch rich Google Place fields (skip for admin-managed custom entries)
-      if (placesLib && !place.isAdminManaged) {
-        setLoadingDetails(true);
-        try {
-          const gPlace = new placesLib.Place({id: place.id});
-          await gPlace.fetchFields({
-            fields: [
-              'displayName',
-              'formattedAddress',
-              'location',
-              'primaryType',
-              'primaryTypeDisplayName',
-              'businessStatus',
-              'rating',
-              'userRatingCount',
-              'reviews',
-              'photos',
-              'regularOpeningHours',
-              'nationalPhoneNumber',
-              'websiteURI',
-              'editorialSummary',
-              'googleMapsURI',
-              'accessibilityOptions',
-              'parkingOptions',
-            ],
-          });
-          let openNow: boolean | null = null;
-          try {
-            const openResult = await gPlace.isOpen();
-            if (typeof openResult === 'boolean') {
-              openNow = openResult;
-            }
-          } catch {
-            openNow = null;
-          }
-          const enriched = mapPlaceToRecord(gPlace, place.category, place.subCategory, openNow);
-          if (enriched) {
-            setSelectedPlace(enriched);
-            setPlaces((prev) => prev.map((item) => (item.id === enriched.id ? enriched : item)));
-          }
-        } catch (err) {
-          if (isQuotaError(err)) {
-            window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-          }
-        } finally {
-          setLoadingDetails(false);
-        }
-      }
-    },
-    [map, placesLib]
-  );
+    } catch {
+      setCommunityReviews([]);
+    } finally {
+      setLoadingReviews(false);
+    }
+  }, []);
 
   // Select place requested from Admin modal ("Lihat di Peta")
   useEffect(() => {
@@ -795,7 +431,6 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     );
     if (selectedPlace.isAdminManaged && !latest) {
       setSelectedPlace(null);
-      setInfoWindowOpen(false);
     } else if (
       latest &&
       (latest.cachedAt !== selectedPlace.cachedAt ||
@@ -806,91 +441,38 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
     }
   }, [customPlaces, selectedPlace]);
 
-  // Compute real-time route using modern Routes API SDK wrapper
+  // Compute route via free server OSRM proxy (with Haversine fallback)
   const handleComputeRoute = useCallback(
     async (destinationPlace: CachedPlace, modeOverride?: TravelModeKey) => {
       const targetMode = modeOverride ?? travelMode;
       const origin = currentCenter;
 
-      if (!routesLib || !map) {
-        setRouteError('Layanan rute sedang dimuat.');
-        return;
-      }
-
       setComputingRoute(true);
       setRouteError(null);
       setNavSimRunning(false);
       setNavSimIndex(0);
-      clearPolylines();
 
       try {
-        const request = {
-          origin,
-          destination: destinationPlace.location,
-          travelMode: targetMode,
-          fields: ['path', 'distanceMeters', 'durationMillis', 'viewport', 'legs'],
-        };
-
-        const response = await (routesLib.Route as unknown as {
-          computeRoutes: (req: unknown) => Promise<{routes?: any[]}>;
-        }).computeRoutes(request);
-
-        const primaryRoute = response.routes?.[0];
-        if (!primaryRoute) {
-          setRouteError('Rute tidak ditemukan untuk moda perjalanan ini.');
-          return;
-        }
-
-        const newPolylines = primaryRoute.createPolylines() as google.maps.Polyline[];
-        newPolylines.forEach((polyline) => {
-          polyline.setOptions({
-            strokeColor: '#0F766E',
-            strokeWeight: 6,
-            strokeOpacity: 0.92,
-          });
-          polyline.setMap(map);
+        const res = await fetch('/api/route', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            origin,
+            destination: destinationPlace.location,
+            travelMode: targetMode,
+          }),
         });
-        polylinesRef.current = newPolylines;
-
-        if (primaryRoute.viewport) {
-          map.fitBounds(primaryRoute.viewport, 60);
+        if (!res.ok) {
+          throw new Error('Gagal menghitung rute.');
         }
 
-        const pathPoints: LatLngPoint[] = [];
-        if (Array.isArray(primaryRoute.path)) {
-          for (const pt of primaryRoute.path) {
-            const extracted = extractLatLng(pt);
-            if (extracted) pathPoints.push(extracted);
-          }
-        }
-        if (pathPoints.length === 0 && newPolylines[0]) {
-          const p = newPolylines[0].getPath();
-          for (let i = 0; i < p.getLength(); i++) {
-            const pt = extractLatLng(p.getAt(i));
-            if (pt) pathPoints.push(pt);
-          }
-        }
-
-        const extractedSteps: CachedRoute['steps'] = [];
-        const legs = primaryRoute.legs ?? [];
-        let stepCounter = 1;
-        for (const leg of legs) {
-          for (const st of leg.steps ?? []) {
-            const instructionText =
-              st.instructions ||
-              st.navigationInstruction?.instructions ||
-              st.maneuver ||
-              `Lanjutkan perjalanan langkah ${stepCounter}`;
-            extractedSteps.push({
-              index: stepCounter++,
-              instruction: String(instructionText).replace(/<[^>]+>/g, ''),
-              distanceMeters: Number(st.distanceMeters ?? 0),
-              durationSeconds: Math.round(Number(st.staticDurationMillis ?? st.durationMillis ?? 60000) / 1000),
-              startLocation: extractLatLng(st.startLocation) ?? undefined,
-              endLocation: extractLatLng(st.endLocation) ?? undefined,
-            });
-          }
-        }
+        const data = (await res.json()) as {
+          distanceMeters: number;
+          durationSeconds: number;
+          path: LatLngPoint[];
+          steps: CachedRoute['steps'];
+          fallback?: boolean;
+        };
 
         const routeRecord: CachedRoute = {
           id: `route-${destinationPlace.id}-${targetMode}`,
@@ -899,27 +481,27 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
           origin,
           destination: destinationPlace.location,
           travelMode: targetMode,
-          distanceMeters: Number(primaryRoute.distanceMeters ?? haversineDistanceMeters(origin, destinationPlace.location)),
-          durationSeconds: Math.round(Number(primaryRoute.durationMillis ?? 600000) / 1000),
-          path: pathPoints.length > 0 ? pathPoints : [origin, destinationPlace.location],
-          steps: extractedSteps,
+          distanceMeters: data.distanceMeters,
+          durationSeconds: data.durationSeconds,
+          path:
+            Array.isArray(data.path) && data.path.length >= 2
+              ? data.path
+              : [origin, destinationPlace.location],
+          steps: Array.isArray(data.steps) ? data.steps : [],
           cachedAt: new Date().toISOString(),
         };
 
         setActiveRoute(routeRecord);
-      } catch (err) {
-        if (isQuotaError(err)) {
-          window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-        }
-        setRouteError('Gagal menghitung rute. Silakan coba moda transportasi lain.');
+      } catch {
+        setRouteError('Gagal menghitung rute. Silakan coba lagi atau ganti moda perjalanan.');
       } finally {
         setComputingRoute(false);
       }
     },
-    [travelMode, currentCenter, routesLib, map, clearPolylines]
+    [travelMode, currentCenter]
   );
 
-  // Live simulation ticker for real-time navigation progress
+  // Live simulation ticker along active route polyline
   useEffect(() => {
     if (!navSimRunning || !activeRoute || activeRoute.path.length < 2) return;
     const timer = window.setInterval(() => {
@@ -930,7 +512,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
         }
         return prev + 1;
       });
-    }, 850);
+    }, 650);
     return () => window.clearInterval(timer);
   }, [navSimRunning, activeRoute]);
 
@@ -1011,7 +593,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
           <div>
             <p className="text-xs font-semibold text-emerald-800">
               {mode === 'wisata'
-                ? 'Kabupaten Hulu Sungai Utara · Navigasi Real-Time'
+                ? 'Kabupaten Hulu Sungai Utara · Peta OpenStreetMap Gratis'
                 : 'Kabupaten Hulu Sungai Utara · Sarana & Prasarana Olahraga Publik'}
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
@@ -1214,7 +796,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
         {searchError && <p className="mt-2 text-xs text-red-700">{searchError}</p>}
       </div>
 
-      {/* Main Split Grid: Map + Places Directory */}
+      {/* Main Split Grid: Directory List + OpenStreetMap */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* Left/Top: Places List */}
         <div className="lg:col-span-4 rounded-xl border border-stone-200 bg-white overflow-hidden">
@@ -1255,6 +837,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                   type="button"
                   onClick={() => {
                     setSearchQuery('');
+                    setActiveFilterId(filterOptions[0].id);
                     void fetchPlaces('');
                   }}
                   className="mt-3 rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-stone-100 cursor-pointer"
@@ -1312,105 +895,23 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
           </div>
         </div>
 
-        {/* Right: Interactive Google Map + Live Navigation HUD */}
+        {/* Right: Interactive OpenStreetMap + Destination Profile + Navigation HUD */}
         <div className="lg:col-span-8 space-y-5">
-          {mapsUnavailable ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-6 sm:p-8 flex min-h-[360px] flex-col items-center justify-center text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-800">
-                <Compass className="h-6 w-6" aria-hidden="true" />
-              </div>
-              <h3 className="mt-3 font-display text-base sm:text-lg font-bold text-neutral-900">
-                Peta Google Maps Tidak Dapat Dimuat
-              </h3>
-              <p className="mt-1.5 max-w-md text-xs sm:text-sm text-neutral-700 leading-relaxed">
-                {mapsUnavailableMessage ??
-                  'Layanan Google Maps tidak merespons atau kunci API belum aktif.'}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => window.location.reload()}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Muat Ulang Halaman
-                </button>
-              </div>
+          <div className="rounded-xl border border-stone-200 bg-white overflow-hidden">
+            <div className="h-[440px] lg:h-[520px] w-full relative">
+              <LeafletMapView
+                center={mapCenter}
+                zoom={mapZoom}
+                places={displayedPlaces}
+                selectedPlace={selectedPlace}
+                mode={mode}
+                userPosition={simulatedPosition ?? userPosition}
+                routePath={activeRoute?.path ?? null}
+                onSelectPlace={(pl) => void handleSelectPlace(pl)}
+                onRoutePlace={(pl) => void handleComputeRoute(pl)}
+              />
             </div>
-          ) : (
-            <div className="rounded-xl border border-stone-200 bg-white overflow-hidden">
-              <div className="h-[460px] lg:h-[520px] w-full relative">
-                <GoogleMap
-                  defaultCenter={currentCenter}
-                  defaultZoom={13}
-                  gestureHandling="greedy"
-                  mapId="DEMO_MAP_ID"
-                  internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
-                  className="gm-map-shell"
-                >
-                  {/* User Live GPS or Simulated Navigation Marker */}
-                  {(simulatedPosition ?? userPosition) && (
-                    <AdvancedMarker
-                      position={(simulatedPosition ?? userPosition)!}
-                      title="Posisi Anda Saat Ini"
-                    >
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-amber-500 shadow-md">
-                        <div className="h-2 w-2 rounded-full bg-white" />
-                      </div>
-                    </AdvancedMarker>
-                  )}
-
-                  {/* Destination / Sports Facility Markers */}
-                  {displayedPlaces.map((place) => {
-                    const isSelected = selectedPlace?.id === place.id;
-                    return (
-                      <AdvancedMarker
-                        key={place.id}
-                        ref={isSelected ? markerRef : undefined}
-                        position={place.location}
-                        title={place.name}
-                        onClick={() => void handleSelectPlace(place)}
-                      >
-                        <Pin
-                          background={
-                            isSelected
-                              ? '#0F766E'
-                              : mode === 'olahraga'
-                                ? '#2563EB'
-                                : '#059669'
-                          }
-                          borderColor="#FFFFFF"
-                          glyphColor="#FFFFFF"
-                          scale={isSelected ? 1.2 : 1.0}
-                        />
-                      </AdvancedMarker>
-                    );
-                  })}
-
-                  {infoWindowOpen && selectedPlace && selectedMarker && (
-                    <InfoWindow
-                      anchor={selectedMarker}
-                      onCloseClick={() => setInfoWindowOpen(false)}
-                      maxWidth={260}
-                    >
-                      <div className="p-1 text-slate-900">
-                        <p className="text-sm font-bold">{selectedPlace.name}</p>
-                        <p className="mt-1 text-xs text-slate-600">{selectedPlace.address}</p>
-                        <button
-                          type="button"
-                          onClick={() => void handleComputeRoute(selectedPlace)}
-                          className="mt-2 inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
-                        >
-                          <Navigation className="h-3 w-3" aria-hidden="true" />
-                          Arahkan ke Sini
-                        </button>
-                      </div>
-                    </InfoWindow>
-                  )}
-                </GoogleMap>
-              </div>
-            </div>
-          )}
+          </div>
 
           {/* Destination Profile Info Directly Below Map */}
           <div ref={profileSectionRef}>
@@ -1464,7 +965,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                 const activePhoto = gallery[Math.min(activePhotoIndex, Math.max(0, gallery.length - 1))];
                 const statusText = formatBusinessStatusLabel(selectedPlace.businessStatus);
                 const websiteSafe = safeExternalUrl(selectedPlace.websiteUri);
-                const mapsSafe = safeExternalUrl(selectedPlace.googleMapsUri);
+                const osmLink = `https://www.openstreetmap.org/?mlat=${selectedPlace.location.lat.toFixed(5)}&mlon=${selectedPlace.location.lng.toFixed(5)}#map=16/${selectedPlace.location.lat.toFixed(5)}/${selectedPlace.location.lng.toFixed(5)}`;
                 const distToPlace = haversineDistanceMeters(currentCenter, selectedPlace.location);
 
                 return (
@@ -1477,19 +978,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>{selectedPlace.primaryTypeDisplayName ?? selectedPlace.subCategory}</span>
-                        {selectedPlace.isOpenNow === true && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-semibold text-emerald-800">Buka Sekarang</span>
-                          </>
-                        )}
-                        {selectedPlace.isOpenNow === false && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-semibold text-amber-800">Sedang Tutup</span>
-                          </>
-                        )}
-                        {selectedPlace.isOpenNow == null && statusText && (
+                        {statusText && (
                           <>
                             <span aria-hidden="true">·</span>
                             <span className="font-medium text-neutral-700">{statusText}</span>
@@ -1498,7 +987,6 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                       </div>
 
                       <div className="flex items-center gap-2 text-xs text-neutral-500">
-                        {loadingDetails && <span>Memuat detail…</span>}
                         <span className="font-mono font-semibold text-emerald-800 tabular-nums">
                           {formatDistance(distToPlace)}
                         </span>
@@ -1553,24 +1041,6 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                                 ))}
                               </div>
                             )}
-
-                            {selectedPlace.photoAttribution && (
-                              <p className="text-[11px] text-neutral-500">
-                                Foto oleh{' '}
-                                {safeExternalUrl(selectedPlace.photoAttribution.uri) ? (
-                                  <a
-                                    href={safeExternalUrl(selectedPlace.photoAttribution.uri)!}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="underline hover:text-neutral-800"
-                                  >
-                                    {selectedPlace.photoAttribution.displayName}
-                                  </a>
-                                ) : (
-                                  selectedPlace.photoAttribution.displayName
-                                )}
-                              </p>
-                            )}
                           </div>
                         )}
 
@@ -1580,15 +1050,6 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                           }`}
                         >
                           <div>
-                            {selectedPlace.rating && (
-                              <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-neutral-800 tabular-nums">
-                                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
-                                <span>{selectedPlace.rating.toFixed(1)}</span>
-                                <span className="font-normal text-neutral-500">
-                                  ({selectedPlace.userRatingCount ?? 0} ulasan Google)
-                                </span>
-                              </div>
-                            )}
                             <h3 className="font-display text-xl sm:text-2xl font-bold text-neutral-950 leading-snug">
                               {selectedPlace.name}
                             </h3>
@@ -1616,17 +1077,15 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                               {computingRoute ? 'Menghitung Rute...' : 'Arahkan Rute'}
                             </button>
 
-                            {mapsSafe && (
-                              <a
-                                href={mapsSafe}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 whitespace-nowrap shrink-0"
-                              >
-                                Google Maps
-                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                              </a>
-                            )}
+                            <a
+                              href={osmLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 whitespace-nowrap shrink-0"
+                            >
+                              OpenStreetMap
+                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
 
                             {isAdmin && onEditPlace && (
                               <button
@@ -1661,11 +1120,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                         <div className="rounded-xl bg-neutral-50 p-3.5">
                           <p className="text-[11px] font-medium text-neutral-500">Status &amp; Operasional</p>
                           <p className="mt-1 text-xs sm:text-sm font-semibold text-neutral-900">
-                            {selectedPlace.isOpenNow === true
-                              ? 'Sedang Buka'
-                              : selectedPlace.isOpenNow === false
-                                ? 'Sedang Tutup'
-                                : statusText ?? 'Informasi jam tersedia di bawah'}
+                            {selectedPlace.openingHoursSummary || statusText || 'Terbuka untuk Umum'}
                           </p>
                         </div>
 
@@ -1723,12 +1178,12 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                         </details>
                       )}
 
-                      {/* Reviews Grid: Google Maps Reviews + Community Reviews */}
+                      {/* Community Reviews Section */}
                       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 border-t border-neutral-200 pt-5">
                         <div>
                           <h4 className="font-display text-sm font-bold text-neutral-950">
                             Ulasan Pengunjung
-                            {loadingDetails && (
+                            {loadingReviews && (
                               <span className="ml-2 text-xs font-normal text-neutral-500">Memuat…</span>
                             )}
                           </h4>
@@ -1755,47 +1210,11 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                               </div>
                             ))}
 
-                            {(selectedPlace.googleReviews ?? []).map((gRev, idx) => (
-                              <div
-                                key={`${gRev.authorName}-${idx}`}
-                                className="rounded-xl border border-neutral-200 bg-white p-3.5"
-                              >
-                                <div className="flex items-center justify-between gap-2 text-xs">
-                                  {safeExternalUrl(gRev.authorUri) ? (
-                                    <a
-                                      href={safeExternalUrl(gRev.authorUri)!}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="font-semibold text-neutral-900 underline decoration-neutral-300 hover:decoration-neutral-700"
-                                    >
-                                      {gRev.authorName}
-                                    </a>
-                                  ) : (
-                                    <span className="font-semibold text-neutral-900">{gRev.authorName}</span>
-                                  )}
-                                  {typeof gRev.rating === 'number' && (
-                                    <span className="font-mono font-semibold text-amber-600 tabular-nums">
-                                      ★ {gRev.rating}/5
-                                    </span>
-                                  )}
-                                </div>
-                                {gRev.text && (
-                                  <p className="mt-1.5 text-xs text-neutral-700 leading-relaxed">{gRev.text}</p>
-                                )}
-                                {gRev.relativePublishTimeDescription && (
-                                  <p className="mt-1.5 text-[11px] text-neutral-500">
-                                    {gRev.relativePublishTimeDescription} · Google Maps
-                                  </p>
-                                )}
-                              </div>
-                            ))}
-
-                            {communityReviews.length === 0 &&
-                              (!selectedPlace.googleReviews || selectedPlace.googleReviews.length === 0) && (
-                                <p className="text-xs text-neutral-500 py-3">
-                                  Belum ada ulasan tertulis. Jadilah yang pertama membagikan pengalaman di lokasi ini.
-                                </p>
-                              )}
+                            {!loadingReviews && communityReviews.length === 0 && (
+                              <p className="text-xs text-neutral-500 py-3">
+                                Belum ada ulasan tertulis. Jadilah yang pertama membagikan pengalaman di lokasi ini.
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -1871,13 +1290,13 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
             )}
           </div>
 
-          {/* Real-Time Navigation Control Panel */}
+          {/* Real-Time Navigation Control Panel (OSRM Open Routing) */}
           {(activeRoute || selectedPlace) && (
             <div className="rounded-2xl border border-neutral-200 bg-white p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-neutral-200 pb-4">
                 <div>
                   <p className="text-xs font-semibold text-emerald-800">
-                    Navigasi Real-Time &amp; Estimasi Rute
+                    Navigasi Rute Gratis · OpenStreetMap &amp; OSRM
                   </p>
                   <h3 className="mt-0.5 font-display text-base font-bold text-neutral-950">
                     {selectedPlace?.name ?? activeRoute?.destinationName}
@@ -1941,7 +1360,7 @@ export const ExploreMapWorkspace: React.FC<ExploreMapWorkspaceProps> = ({
                     ) : (
                       <>
                         <Play className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                        Simulasi Navigasi Real-Time
+                        Simulasi Navigasi Rute
                       </>
                     )}
                   </button>

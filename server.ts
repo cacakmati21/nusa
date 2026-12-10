@@ -15,8 +15,10 @@ const DATA_DIR = path.resolve(__dirname, '.data');
 const MEDIA_DIR = path.join(DATA_DIR, 'media');
 const REVIEWS_FILE = path.join(DATA_DIR, 'reviews.json');
 const EVENTS_FILE = path.join(DATA_DIR, 'events.json');
-const FIREBASE_CONFIG_FILE = path.resolve(__dirname, 'firebase-applet-config.json');
-const PRIMARY_ADMIN_EMAIL = 'cacakmati21@gmail.com';
+const PLACES_FILE = path.join(DATA_DIR, 'places.json');
+const ADMIN_AUTH_FILE = path.join(DATA_DIR, 'admin-auth.json');
+const ADMIN_SESSION_SECRET =
+  process.env.ADMIN_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 
 interface CommunityReview {
   id: string;
@@ -131,7 +133,7 @@ const INITIAL_EVENTS: PeriodicEvent[] = [
     highlights: [
       '2.200 lebih penggowes dari HSU, Kalsel, dan Kalimantan Tengah berpartisipasi',
       'Pengenalan rute wisata desa dan lintasan olahraga terbuka di Amuntai',
-      'Pos istirahat dan titik koordinat darurat terintegrasi untuk rute offline',
+      'Pos istirahat dan titik koordinat panduan rute terbuka untuk peserta',
     ],
     sourceUrl: 'https://www.instagram.com/pariwisatahsu/',
     sourceLabel: 'Instagram @pariwisatahsu',
@@ -153,10 +155,329 @@ const INITIAL_EVENTS: PeriodicEvent[] = [
     highlights: [
       'Pameran destinasi wisata unggulan seluruh kecamatan di Kabupaten HSU',
       'Atraksi seni tradisional Sinoman Hadrah, Madihin, dan pameran UMKM',
-      'Pemutakhiran daftar titik wisata agar mudah diakses dalam mode offline',
+      'Pemutakhiran daftar titik wisata agar mudah diakses masyarakat dan wisatawan',
     ],
     sourceUrl: 'https://www.instagram.com/pariwisatahsu/',
     sourceLabel: 'Instagram @pariwisatahsu',
+  },
+];
+
+interface StoredPlaceRecord {
+  id: string;
+  name: string;
+  address: string;
+  location: {lat: number; lng: number};
+  category: 'wisata' | 'olahraga';
+  subCategory: string;
+  primaryTypeDisplayName?: string;
+  businessStatus: 'OPERATIONAL' | 'CLOSED_TEMPORARILY' | 'CLOSED_PERMANENTLY';
+  editorialSummary?: string;
+  openingHoursSummary?: string;
+  weekdayDescriptions?: string[];
+  nationalPhoneNumber?: string;
+  websiteUri?: string;
+  photoUrl?: string;
+  photoUrls?: string[];
+  facilityHighlights?: string[];
+  cachedAt: string;
+  isAdminManaged: boolean;
+  kecamatanId: string;
+  kecamatanName: string;
+  villageLabel?: string;
+}
+
+const INITIAL_PLACES: StoredPlaceRecord[] = [
+  {
+    id: 'hsu-candi-agung',
+    name: 'Wisata Budaya Candi Agung Amuntai',
+    address: 'Jl. Negara Dipa, Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4265, lng: 115.2528},
+    category: 'wisata',
+    subCategory: 'Budaya & Sejarah',
+    primaryTypeDisplayName: 'Budaya & Sejarah · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Situs peninggalan sejarah Kerajaan Negara Dipa dari abad ke-14 yang menjadi ikon wisata budaya Kabupaten Hulu Sungai Utara beserta museum benda purbakala.',
+    openingHoursSummary: 'Senin–Minggu, 08.00–17.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 08.00–17.00 WITA'],
+    photoUrl: '/src/assets/images/event_festival_budaya_1796264324463.jpg',
+    photoUrls: ['/src/assets/images/event_festival_budaya_1796264324463.jpg'],
+    facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Mushola', 'Gazebo & tempat duduk'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Sungai Malang',
+  },
+  {
+    id: 'hsu-siring-amuntai',
+    name: 'Siring Kota Amuntai & Tugu Itik Alabio',
+    address: 'Jl. Basuki Rahmat, Kel. Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4176, lng: 115.2491},
+    category: 'wisata',
+    subCategory: 'Alam & Taman',
+    primaryTypeDisplayName: 'Alam & Taman · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Ruang terbuka tepi Sungai Negara dengan pemandangan matahari terbenam, kuliner malam khas Banjar, serta ikon Tugu Itik Alabio di pusat Kota Amuntai.',
+    openingHoursSummary: 'Buka 24 Jam',
+    weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
+    photoUrl: '/src/assets/images/event_desa_wisata_1796264325324.jpg',
+    photoUrls: ['/src/assets/images/event_desa_wisata_1796264325324.jpg'],
+    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal', 'Spot foto utama'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Murung Sari',
+  },
+  {
+    id: 'hsu-masjid-attaqwa',
+    name: 'Masjid Raya At-Taqwa Amuntai',
+    address: 'Jl. Norman Umar, Kel. Kebun Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4188, lng: 115.2499},
+    category: 'wisata',
+    subCategory: 'Budaya & Sejarah',
+    primaryTypeDisplayName: 'Wisata Religi · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Masjid bersejarah kebanggaan masyarakat Kota Amuntai dengan arsitektur megah dan halaman teduh di pusat kegiatan keagamaan Kabupaten HSU.',
+    openingHoursSummary: 'Buka 24 Jam',
+    weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
+    facilityHighlights: ['Area parkir gratis', 'Toilet umum', 'Akses ramah kursi roda'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Kebun Sari',
+  },
+  {
+    id: 'hsu-taman-putri-junjung-buih',
+    name: 'Taman Putri Junjung Buih',
+    address: 'Kel. Paliwara, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4204, lng: 115.2478},
+    category: 'wisata',
+    subCategory: 'Rekreasi Keluarga',
+    primaryTypeDisplayName: 'Rekreasi Keluarga · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Taman rekreasi keluarga di jantung Kota Amuntai dengan area bermain anak, bangku taman, dan jalur jalan santai yang asri.',
+    openingHoursSummary: 'Senin–Minggu, 06.00–22.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.00–22.00 WITA'],
+    facilityHighlights: ['Gazebo & tempat duduk', 'Kantin / UMKM lokal', 'Spot foto utama'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Paliwara',
+  },
+  {
+    id: 'hsu-kerbau-rawa-danau-panggang',
+    name: 'Wisata Kerbau Rawa Danau Panggang',
+    address: 'Desa Danau Panggang, Kec. Danau Panggang, Kab. Hulu Sungai Utara',
+    location: {lat: -2.5152, lng: 115.0558},
+    category: 'wisata',
+    subCategory: 'Alam & Taman',
+    primaryTypeDisplayName: 'Ekowisata Rawa · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Ekowisata unik kawasan rawa pasang surut tempat ratusan kerbau rawa berenang menuju kandang terapung (kalang hadangan) setiap sore hari.',
+    openingHoursSummary: 'Senin–Minggu, 07.00–18.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 07.00–18.00 WITA (Waktu terbaik 16.00 WITA)'],
+    photoUrl: '/src/assets/images/event_desa_wisata_1796264325324.jpg',
+    photoUrls: ['/src/assets/images/event_desa_wisata_1796264325324.jpg'],
+    facilityHighlights: ['Dermaga / akses perahu', 'Spot foto utama', 'Kantin / UMKM lokal'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'danau-panggang',
+    kecamatanName: 'Danau Panggang',
+    villageLabel: 'Desa Danau Panggang',
+  },
+  {
+    id: 'hsu-ekowisata-paminggir',
+    name: 'Ekowisata Rawa & Kerbau Rawa Paminggir',
+    address: 'Desa Paminggir, Kec. Paminggir, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4414, lng: 115.0124},
+    category: 'wisata',
+    subCategory: 'Alam & Taman',
+    primaryTypeDisplayName: 'Ekowisata Rawa · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Kawasan wisata alam perairan rawa di bagian barat HSU dengan wisata susur perahu kelotok, pengamatan burung air, dan kehidupan masyarakat di atas rawa.',
+    openingHoursSummary: 'Senin–Minggu, 06.30–17.30 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.30–17.30 WITA'],
+    facilityHighlights: ['Dermaga / akses perahu', 'Spot foto utama'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'paminggir',
+    kecamatanName: 'Paminggir',
+    villageLabel: 'Desa Paminggir',
+  },
+  {
+    id: 'hsu-kuliner-sungai-pandan',
+    name: 'Wisata Kuliner & Kerajinan Tepian Sungai Alabio',
+    address: 'Desa Hambuku Pasar, Kec. Sungai Pandan, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4872, lng: 115.1978},
+    category: 'wisata',
+    subCategory: 'Budaya & Sejarah',
+    primaryTypeDisplayName: 'Kuliner & Kerajinan · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Sentra kuliner khas itik panggang Alabio dan kerajinan anyaman tradisional masyarakat Sungai Pandan di tepian aliran Sungai Negara.',
+    openingHoursSummary: 'Senin–Minggu, 07.00–20.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 07.00–20.00 WITA'],
+    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal', 'Mushola'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'sungai-pandan',
+    kecamatanName: 'Sungai Pandan',
+    villageLabel: 'Desa Hambuku Pasar',
+  },
+  {
+    id: 'hsu-purun-babirik',
+    name: 'Sentra Kerajinan Anyaman Purun Babirik',
+    address: 'Desa Babirik Hilir, Kec. Babirik, Kab. Hulu Sungai Utara',
+    location: {lat: -2.5485, lng: 115.1415},
+    category: 'wisata',
+    subCategory: 'Rekreasi Keluarga',
+    primaryTypeDisplayName: 'Desa Wisata Kreatif · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Desa sentra pengrajin anyaman purun dan eceng gondok khas Hulu Sungai Utara yang memproduksi tas, tikar, dan cenderamata ramah lingkungan.',
+    openingHoursSummary: 'Senin–Sabtu, 08.00–17.00 WITA',
+    weekdayDescriptions: ['Senin–Sabtu: 08.00–17.00 WITA'],
+    facilityHighlights: ['Area parkir gratis', 'Kantin / UMKM lokal'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'babirik',
+    kecamatanName: 'Babirik',
+    villageLabel: 'Desa Babirik Hilir',
+  },
+  {
+    id: 'hsu-stadion-karias',
+    name: 'Stadion Karias Amuntai',
+    address: 'Jl. Stadion Karias, Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4293, lng: 115.2621},
+    category: 'olahraga',
+    subCategory: 'Lapangan & GOR',
+    primaryTypeDisplayName: 'Stadion & Lintasan · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Stadion utama Kabupaten Hulu Sungai Utara yang dilengkapi lapangan sepak bola, lintasan lari atletik, dan area senam pagi masyarakat.',
+    openingHoursSummary: 'Senin–Minggu, 05.30–18.30 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 05.30–18.30 WITA'],
+    photoUrl: '/src/assets/images/event_lari_pagi_1796264323485.jpg',
+    photoUrls: ['/src/assets/images/event_lari_pagi_1796264323485.jpg'],
+    facilityHighlights: ['Area parkir gratis', 'Lintasan lari / jogging', 'Tribun penonton', 'Toilet & ruang ganti'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Desa Sungai Karias',
+  },
+  {
+    id: 'hsu-lapangan-pahlawan',
+    name: 'Lapangan Pahlawan Amuntai',
+    address: 'Jl. Basuki Rahmat, Kel. Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4182, lng: 115.2489},
+    category: 'olahraga',
+    subCategory: 'Lintasan & Taman',
+    primaryTypeDisplayName: 'Ruang Olahraga Publik · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Lapangan serbaguna di pusat kota untuk jogging pagi dan sore, senam kebugaran bersama, serta arena olahraga basket dan voli warga.',
+    openingHoursSummary: 'Buka 24 Jam',
+    weekdayDescriptions: ['Setiap Hari: Buka 24 Jam'],
+    photoUrl: '/src/assets/images/event_lari_pagi_1796264323485.jpg',
+    photoUrls: ['/src/assets/images/event_lari_pagi_1796264323485.jpg'],
+    facilityHighlights: ['Lintasan lari / jogging', 'Penerangan malam', 'Area parkir gratis'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Murung Sari',
+  },
+  {
+    id: 'hsu-gor-pangeran-suryanata',
+    name: 'GOR Pangeran Suryanata Amuntai',
+    address: 'Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4235, lng: 115.2564},
+    category: 'olahraga',
+    subCategory: 'Lapangan & GOR',
+    primaryTypeDisplayName: 'Gelanggang Olahraga · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Gedung olahraga indoor untuk turnamen bulu tangkis, bola basket, bola voli, dan cabang olahraga bela diri di Kabupaten Hulu Sungai Utara.',
+    openingHoursSummary: 'Senin–Minggu, 07.00–22.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 07.00–22.00 WITA'],
+    photoUrl: '/src/assets/images/event_turnamen_gor_1796264324854.jpg',
+    photoUrls: ['/src/assets/images/event_turnamen_gor_1796264324854.jpg'],
+    facilityHighlights: ['Area parkir gratis', 'Tribun penonton', 'Toilet & ruang ganti', 'Penerangan malam'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Sungai Malang',
+  },
+  {
+    id: 'hsu-kolam-renang-sungai-malang',
+    name: 'Kolam Renang & Sarana Akuatik Amuntai',
+    address: 'Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4248, lng: 115.2542},
+    category: 'olahraga',
+    subCategory: 'Lintasan & Taman',
+    primaryTypeDisplayName: 'Kolam Renang Publik · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Fasilitas kolam renang untuk latihan atlet renang daerah, pelajar, dan rekreasi olahraga keluarga di Amuntai Tengah.',
+    openingHoursSummary: 'Selasa–Minggu, 07.30–17.00 WITA',
+    weekdayDescriptions: ['Selasa–Minggu: 07.30–17.00 WITA'],
+    facilityHighlights: ['Area parkir gratis', 'Toilet & ruang ganti', 'Air minum / kantin'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Sungai Malang',
+  },
+  {
+    id: 'hsu-pusat-kebugaran-antasari',
+    name: 'Pusat Kebugaran & Senam Bugar Amuntai',
+    address: 'Kel. Antasari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4162, lng: 115.2512},
+    category: 'olahraga',
+    subCategory: 'Pusat Kebugaran',
+    primaryTypeDisplayName: 'Pusat Kebugaran · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Fasilitas latihan kebugaran jasmani dan kelas senam aerobik warga di kawasan Antasari Amuntai Tengah.',
+    openingHoursSummary: 'Senin–Sabtu, 06.30–21.00 WITA',
+    weekdayDescriptions: ['Senin–Sabtu: 06.30–21.00 WITA'],
+    facilityHighlights: ['Area parkir gratis', 'Toilet & ruang ganti', 'Penerangan malam'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-tengah',
+    kecamatanName: 'Amuntai Tengah',
+    villageLabel: 'Kel. Antasari',
+  },
+  {
+    id: 'hsu-lapangan-amuntai-selatan',
+    name: 'Lapangan Sepak Bola & Olahraga Amuntai Selatan',
+    address: 'Desa Teluk Baru, Kec. Amuntai Selatan, Kab. Hulu Sungai Utara',
+    location: {lat: -2.4631, lng: 115.2442},
+    category: 'olahraga',
+    subCategory: 'Lapangan & GOR',
+    primaryTypeDisplayName: 'Lapangan Kecamatan · Terdaftar',
+    businessStatus: 'OPERATIONAL',
+    editorialSummary:
+      'Lapangan olahraga terbuka kecamatan untuk latihan sepak bola, bola voli, dan aktivitas kebugaran warga Amuntai Selatan.',
+    openingHoursSummary: 'Senin–Minggu, 06.00–18.00 WITA',
+    weekdayDescriptions: ['Senin–Minggu: 06.00–18.00 WITA'],
+    facilityHighlights: ['Area parkir gratis', 'Lintasan lari / jogging'],
+    cachedAt: '2026-12-01T08:00:00.000Z',
+    isAdminManaged: true,
+    kecamatanId: 'amuntai-selatan',
+    kecamatanName: 'Amuntai Selatan',
+    villageLabel: 'Desa Teluk Baru',
   },
 ];
 
@@ -172,6 +493,9 @@ function ensureDataFiles(): void {
   }
   if (!fs.existsSync(EVENTS_FILE)) {
     fs.writeFileSync(EVENTS_FILE, JSON.stringify(INITIAL_EVENTS, null, 2), 'utf8');
+  }
+  if (!fs.existsSync(PLACES_FILE)) {
+    fs.writeFileSync(PLACES_FILE, JSON.stringify(INITIAL_PLACES, null, 2), 'utf8');
   }
 }
 
@@ -538,56 +862,76 @@ function validateSafeLocalEventImage(raw: unknown): string | undefined {
   return undefined;
 }
 
-interface FirebaseAppletConfig {
-  projectId: string;
-  firestoreDatabaseId?: string;
+interface StoredAdminAuth {
+  salt: string;
+  hash: string;
+  adminLabel: string;
+  createdAt: string;
 }
 
-let cachedJwks: {keys: Array<Record<string, unknown> & {kid?: string}>; expiresAt: number} | null = null;
+function getEnvAdminPasscode(): string {
+  return (process.env.ADMIN_PASSCODE ?? '').trim();
+}
 
-function readFirebaseProjectConfig(): FirebaseAppletConfig | null {
+function readStoredAdminAuth(): StoredAdminAuth | null {
   try {
-    const raw = fs.readFileSync(FIREBASE_CONFIG_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as Partial<FirebaseAppletConfig>;
-    if (!parsed.projectId) return null;
+    if (!fs.existsSync(ADMIN_AUTH_FILE)) return null;
+    const raw = fs.readFileSync(ADMIN_AUTH_FILE, 'utf8');
+    const parsed = JSON.parse(raw) as Partial<StoredAdminAuth>;
+    if (!parsed.salt || !parsed.hash) return null;
     return {
-      projectId: parsed.projectId,
-      firestoreDatabaseId: parsed.firestoreDatabaseId || '(default)',
+      salt: parsed.salt,
+      hash: parsed.hash,
+      adminLabel: parsed.adminLabel || 'Admin JelajahNusa',
+      createdAt: parsed.createdAt || new Date().toISOString(),
     };
   } catch {
     return null;
   }
 }
 
-async function fetchFirebaseJwks(): Promise<Array<Record<string, unknown> & {kid?: string}>> {
-  const now = Date.now();
-  if (cachedJwks && cachedJwks.expiresAt > now) {
-    return cachedJwks.keys;
-  }
-  const resp = await fetch(
-    'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com',
-    {signal: AbortSignal.timeout(6000)}
-  );
-  if (!resp.ok) {
-    throw new Error('Failed to load Firebase public signing keys.');
-  }
-  const body = (await resp.json()) as {keys?: Array<Record<string, unknown> & {kid?: string}>};
-  const keys = body.keys ?? [];
-  const cacheControl = resp.headers.get('cache-control') ?? '';
-  const maxAgeMatch = cacheControl.match(/max-age=(\d+)/i);
-  const ttlMs = maxAgeMatch ? Math.min(3600, Number(maxAgeMatch[1])) * 1000 : 1800 * 1000;
-  cachedJwks = {keys, expiresAt: now + ttlMs};
-  return keys;
+function hashPasscodeScrypt(passcode: string, salt: string): string {
+  return crypto.scryptSync(passcode, salt, 64).toString('hex');
 }
 
-async function verifyVerifiedAdminFromRequest(
-  req: Request
-): Promise<{ok: true; uid: string; email: string} | {ok: false; status: number; error: string}> {
-  const cfg = readFirebaseProjectConfig();
-  if (!cfg) {
-    return {ok: false, status: 500, error: 'Konfigurasi Firebase server tidak ditemukan.'};
+function verifyPasscodeScrypt(passcode: string, salt: string, expectedHashHex: string): boolean {
+  try {
+    const actual = crypto.scryptSync(passcode, salt, 64);
+    const expected = Buffer.from(expectedHashHex, 'hex');
+    if (actual.length !== expected.length) return false;
+    return crypto.timingSafeEqual(actual, expected);
+  } catch {
+    return false;
   }
+}
 
+function verifyPasscodeExact(candidate: string, expected: string): boolean {
+  const a = crypto.createHash('sha256').update(candidate).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+function signAdminToken(adminLabel: string): string {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: 'admin',
+      label: adminLabel,
+      iat: nowSec,
+      exp: nowSec + 60 * 60 * 12,
+    }),
+    'utf8'
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', ADMIN_SESSION_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyVerifiedAdminFromRequest(
+  req: Request
+): {ok: true; adminLabel: string} | {ok: false; status: number; error: string} {
   const authHeader = req.headers.authorization;
   const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   if (!token) {
@@ -595,51 +939,30 @@ async function verifyVerifiedAdminFromRequest(
   }
 
   const parts = token.split('.');
-  if (parts.length !== 3) {
+  if (parts.length !== 2) {
     return {ok: false, status: 401, error: 'Token autentikasi tidak valid.'};
   }
 
   try {
-    const [headerB64, payloadB64, sigB64] = parts;
-    const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as {
-      alg?: string;
-      kid?: string;
-    };
-    if (header.alg !== 'RS256' || !header.kid) {
-      return {ok: false, status: 401, error: 'Format tanda tangan token tidak valid.'};
-    }
-
-    const keys = await fetchFirebaseJwks();
-    const jwk = keys.find((k) => k.kid === header.kid);
-    if (!jwk) {
-      return {ok: false, status: 401, error: 'Kunci verifikasi token tidak ditemukan.'};
-    }
-
-    const pubKey = crypto.createPublicKey({key: jwk as crypto.JsonWebKey, format: 'jwk'});
-    const verified = crypto
-      .createVerify('RSA-SHA256')
-      .update(`${headerB64}.${payloadB64}`)
-      .verify(pubKey, Buffer.from(sigB64, 'base64url'));
-
-    if (!verified) {
-      return {ok: false, status: 401, error: 'Verifikasi token gagal.'};
+    const [payloadB64, sigB64] = parts;
+    const expectedSig = crypto
+      .createHmac('sha256', ADMIN_SESSION_SECRET)
+      .update(payloadB64)
+      .digest();
+    const providedSig = Buffer.from(sigB64, 'base64url');
+    if (expectedSig.length !== providedSig.length || !crypto.timingSafeEqual(expectedSig, providedSig)) {
+      return {ok: false, status: 401, error: 'Verifikasi sesi admin gagal.'};
     }
 
     const claims = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
-      iss?: string;
-      aud?: string;
+      sub?: string;
+      label?: string;
       exp?: number;
       iat?: number;
-      sub?: string;
-      email?: string;
-      email_verified?: boolean;
     };
-
     const nowSec = Math.floor(Date.now() / 1000);
     if (
-      claims.aud !== cfg.projectId ||
-      claims.iss !== `https://securetoken.google.com/${cfg.projectId}` ||
-      !claims.sub ||
+      claims.sub !== 'admin' ||
       typeof claims.exp !== 'number' ||
       claims.exp <= nowSec ||
       typeof claims.iat !== 'number' ||
@@ -648,33 +971,14 @@ async function verifyVerifiedAdminFromRequest(
       return {ok: false, status: 401, error: 'Sesi admin telah kedaluwarsa. Silakan masuk kembali.'};
     }
 
-    if (claims.email_verified !== true || !claims.email) {
-      return {ok: false, status: 403, error: 'Email akun Google belum terverifikasi.'};
-    }
-
-    if (claims.email.toLowerCase() === PRIMARY_ADMIN_EMAIL.toLowerCase()) {
-      return {ok: true, uid: claims.sub, email: claims.email};
-    }
-
-    // Check secondary admins collection via Firestore REST using user's Bearer token
-    const dbId = encodeURIComponent(cfg.firestoreDatabaseId || '(default)');
-    const docUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/${dbId}/documents/admins/${encodeURIComponent(claims.sub)}`;
-    const fsResp = await fetch(docUrl, {
-      headers: {Authorization: `Bearer ${token}`},
-      signal: AbortSignal.timeout(5000),
-    });
-    if (fsResp.ok) {
-      return {ok: true, uid: claims.sub, email: claims.email};
-    }
-
-    return {ok: false, status: 403, error: 'Akun Anda tidak memiliki akses admin.'};
+    return {ok: true, adminLabel: claims.label || 'Admin JelajahNusa'};
   } catch {
     return {ok: false, status: 401, error: 'Gagal memverifikasi sesi admin.'};
   }
 }
 
-async function requireVerifiedAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const result = await verifyVerifiedAdminFromRequest(req);
+function requireVerifiedAdmin(req: Request, res: Response, next: NextFunction): void {
+  const result = verifyVerifiedAdminFromRequest(req);
   if (!result.ok) {
     res.status(result.status).json({error: result.error});
     return;
@@ -682,20 +986,642 @@ async function requireVerifiedAdmin(req: Request, res: Response, next: NextFunct
   next();
 }
 
+const loginAttempts = new Map<string, {count: number; resetAt: number}>();
+
+function isLoginRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = loginAttempts.get(ip);
+  if (!entry || entry.resetAt <= now) return false;
+  return entry.count >= 10;
+}
+
+function recordLoginFailure(ip: string): void {
+  const now = Date.now();
+  const entry = loginAttempts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    loginAttempts.set(ip, {count: 1, resetAt: now + 5 * 60 * 1000});
+  } else {
+    entry.count += 1;
+  }
+}
+
+function sanitizeSafePlaceUrl(raw: unknown, maxLen = 400): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString().slice(0, maxLen);
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+function sanitizePlacePhotoUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^(\/api\/media\/|\/src\/assets\/images\/)[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp)$/i.test(trimmed)) {
+    return trimmed.slice(0, 800);
+  }
+  return sanitizeSafePlaceUrl(trimmed, 800);
+}
+
+function sanitizePlaceIdParam(rawId: string): string {
+  const cleaned = rawId.trim().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+  return cleaned || `adm-${Date.now()}`;
+}
+
+function buildPlaceRecordFromInput(
+  id: string,
+  body: Record<string, unknown>
+): {ok: true; place: StoredPlaceRecord} | {ok: false; error: string} {
+  const name = typeof body.name === 'string' ? body.name.trim().slice(0, 140) : '';
+  const address = typeof body.address === 'string' ? body.address.trim().slice(0, 240) : '';
+  const category = body.category === 'olahraga' ? 'olahraga' : 'wisata';
+  const subCategory = typeof body.subCategory === 'string' ? body.subCategory.trim().slice(0, 80) : '';
+  const kecamatanId =
+    typeof body.kecamatanId === 'string'
+      ? body.kecamatanId.trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60)
+      : '';
+  const kecamatanName =
+    typeof body.kecamatanName === 'string' ? body.kecamatanName.trim().slice(0, 80) : '';
+  const villageLabel =
+    typeof body.villageLabel === 'string' ? body.villageLabel.trim().slice(0, 100) : '';
+  const lat = Number(body.lat);
+  const lng = Number(body.lng);
+
+  if (name.length < 2 || address.length < 3 || !subCategory || !kecamatanId || !kecamatanName) {
+    return {ok: false, error: 'Nama lokasi, kategori, kecamatan, dan alamat lengkap wajib diisi.'};
+  }
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    return {ok: false, error: 'Koordinat Latitude dan Longitude tidak valid.'};
+  }
+
+  const validStatuses = ['OPERATIONAL', 'CLOSED_TEMPORARILY', 'CLOSED_PERMANENTLY'] as const;
+  const businessStatus = validStatuses.includes(body.businessStatus as StoredPlaceRecord['businessStatus'])
+    ? (body.businessStatus as StoredPlaceRecord['businessStatus'])
+    : 'OPERATIONAL';
+
+  const editorialSummary =
+    typeof body.editorialSummary === 'string' ? body.editorialSummary.trim().slice(0, 800) : '';
+  const openingHoursSummary =
+    typeof body.openingHoursSummary === 'string' ? body.openingHoursSummary.trim().slice(0, 300) : '';
+  const nationalPhoneNumber =
+    typeof body.nationalPhoneNumber === 'string' ? body.nationalPhoneNumber.trim().slice(0, 30) : '';
+  const websiteUri = sanitizeSafePlaceUrl(body.websiteUri, 400);
+  const photoUrl = sanitizePlacePhotoUrl(body.photoUrl);
+  const facilityHighlights = Array.isArray(body.facilityHighlights)
+    ? body.facilityHighlights
+        .filter((f): f is string => typeof f === 'string' && f.trim().length > 0)
+        .map((f) => f.trim().slice(0, 60))
+        .slice(0, 8)
+    : [];
+
+  return {
+    ok: true,
+    place: {
+      id,
+      name,
+      address,
+      location: {lat, lng},
+      category,
+      subCategory,
+      primaryTypeDisplayName: `${subCategory} · Terdaftar Admin`,
+      businessStatus,
+      editorialSummary: editorialSummary || undefined,
+      openingHoursSummary: openingHoursSummary || undefined,
+      weekdayDescriptions: openingHoursSummary ? [openingHoursSummary] : undefined,
+      nationalPhoneNumber: nationalPhoneNumber || undefined,
+      websiteUri: websiteUri || undefined,
+      photoUrl: photoUrl || undefined,
+      photoUrls: photoUrl ? [photoUrl] : undefined,
+      facilityHighlights: facilityHighlights.length > 0 ? facilityHighlights : undefined,
+      cachedAt: new Date().toISOString(),
+      isAdminManaged: true,
+      kecamatanId,
+      kecamatanName,
+      villageLabel: villageLabel || undefined,
+    },
+  };
+}
+
+interface OsmDiscoveryCacheEntry {
+  expiresAt: number;
+  places: StoredPlaceRecord[];
+  resolvedCenter: {lat: number; lng: number} | null;
+}
+
+const osmDiscoveryCache = new Map<string, OsmDiscoveryCacheEntry>();
+
+function inferSubCategoryFromOsmTags(
+  mode: 'wisata' | 'olahraga',
+  tags: Record<string, string>
+): string {
+  const tourism = tags.tourism ?? '';
+  const historic = tags.historic ?? '';
+  const leisure = tags.leisure ?? '';
+  const sport = tags.sport ?? '';
+  if (mode === 'wisata') {
+    if (historic || tourism === 'museum' || tourism === 'gallery') return 'Budaya & Sejarah';
+    if (leisure === 'park' || tags.natural || tourism === 'viewpoint' || tourism === 'camp_site') {
+      return 'Alam & Taman';
+    }
+    if (tourism === 'theme_park' || tourism === 'zoo' || tourism === 'aquarium') {
+      return 'Rekreasi Keluarga';
+    }
+    return 'Semua Wisata';
+  }
+  if (leisure === 'fitness_centre' || sport === 'fitness') return 'Pusat Kebugaran';
+  if (leisure === 'swimming_pool' || leisure === 'track' || leisure === 'park') {
+    return 'Lintasan & Taman';
+  }
+  return 'Lapangan & GOR';
+}
+
+function buildOsmAddress(tags: Record<string, string>, hubName: string): string {
+  const parts = [
+    tags['addr:street'],
+    tags['addr:village'] || tags['addr:suburb'],
+    tags['addr:district'] ? `Kec. ${tags['addr:district']}` : hubName ? `Kec. ${hubName}` : '',
+    'Kab. Hulu Sungai Utara',
+  ].filter((x): x is string => Boolean(x && x.trim()));
+  return parts.length > 0 ? parts.join(', ') : `Kec. ${hubName}, Kab. Hulu Sungai Utara`;
+}
+
+function haversineMetersServer(a: {lat: number; lng: number}, b: {lat: number; lng: number}): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * 6371000 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+function formatOsrmStepInstruction(step: {
+  name?: string;
+  maneuver?: {type?: string; modifier?: string};
+}): string {
+  const mType = step.maneuver?.type ?? '';
+  const mod = step.maneuver?.modifier ?? '';
+  const roadName = step.name && step.name.trim() ? ` ke ${step.name.trim()}` : '';
+
+  if (mType === 'arrive') return 'Tiba di lokasi tujuan';
+  if (mType === 'depart') return `Mulai perjalanan${roadName}`;
+  if (mType === 'roundabout' || mType === 'rotary') return `Masuk bundaran lalu keluar${roadName}`;
+
+  switch (mod) {
+    case 'left':
+    case 'sharp left':
+      return `Belok kiri${roadName}`;
+    case 'slight left':
+      return `Ambil kiri sedikit${roadName}`;
+    case 'right':
+    case 'sharp right':
+      return `Belok kanan${roadName}`;
+    case 'slight right':
+      return `Ambil kanan sedikit${roadName}`;
+    case 'uturn':
+      return `Putar balik${roadName}`;
+    default:
+      return `Lanjutkan lurus${roadName}`;
+  }
+}
+
 async function startServer(): Promise<void> {
   ensureDataFiles();
 
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({limit: '6mb'}));
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ok: true, timestamp: new Date().toISOString()});
   });
 
-  app.get('/api/client-config', (_req: Request, res: Response) => {
+  app.get('/api/admin/status', (_req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
+    const envPass = getEnvAdminPasscode();
+    const stored = readStoredAdminAuth();
     res.json({
-      mapsApiKey: process.env.VITE_GOOGLE_MAPS_API_KEY ?? '',
+      configured: Boolean(envPass || stored),
+      envManaged: Boolean(envPass),
+    });
+  });
+
+  app.post('/api/admin/claim', (req: Request, res: Response) => {
+    if (getEnvAdminPasscode() || fs.existsSync(ADMIN_AUTH_FILE)) {
+      res.status(409).json({
+        error: 'Kata sandi admin sudah dikonfigurasi. Silakan masuk menggunakan kata sandi yang terdaftar.',
+      });
+      return;
+    }
+
+    const body = req.body as {passcode?: unknown; adminLabel?: unknown};
+    const passcode = typeof body?.passcode === 'string' ? body.passcode.trim() : '';
+    const adminLabel =
+      typeof body?.adminLabel === 'string' && body.adminLabel.trim()
+        ? body.adminLabel.trim().slice(0, 80)
+        : 'Admin JelajahNusa';
+
+    if (passcode.length < 6 || passcode.length > 128) {
+      res.status(400).json({error: 'Kata sandi admin minimal 6 karakter.'});
+      return;
+    }
+
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = hashPasscodeScrypt(passcode, salt);
+    const payload: StoredAdminAuth = {
+      salt,
+      hash,
+      adminLabel,
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      fs.writeFileSync(ADMIN_AUTH_FILE, JSON.stringify(payload, null, 2), {
+        encoding: 'utf8',
+        flag: 'wx',
+        mode: 0o600,
+      });
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code === 'EEXIST') {
+        res.status(409).json({error: 'Kata sandi admin sudah diklaim sebelumnya.'});
+        return;
+      }
+      res.status(500).json({error: 'Gagal menyimpan konfigurasi admin.'});
+      return;
+    }
+
+    const token = signAdminToken(adminLabel);
+    res.status(201).json({token, adminLabel});
+  });
+
+  app.post('/api/admin/login', (req: Request, res: Response) => {
+    const ip = req.ip || 'unknown';
+    if (isLoginRateLimited(ip)) {
+      res.status(429).json({
+        error: 'Terlalu banyak percobaan masuk gagal. Silakan tunggu beberapa menit sebelum mencoba lagi.',
+      });
+      return;
+    }
+
+    const body = req.body as {passcode?: unknown};
+    const passcode = typeof body?.passcode === 'string' ? body.passcode.trim() : '';
+    if (!passcode) {
+      res.status(400).json({error: 'Masukkan kata sandi admin.'});
+      return;
+    }
+
+    const envPass = getEnvAdminPasscode();
+    if (envPass) {
+      if (!verifyPasscodeExact(passcode, envPass)) {
+        recordLoginFailure(ip);
+        res.status(401).json({error: 'Kata sandi admin salah.'});
+        return;
+      }
+      loginAttempts.delete(ip);
+      const adminLabel = 'Admin Utama';
+      res.json({token: signAdminToken(adminLabel), adminLabel});
+      return;
+    }
+
+    const stored = readStoredAdminAuth();
+    if (!stored) {
+      res.status(409).json({
+        error: 'Kata sandi admin belum dibuat. Silakan buat kata sandi admin pertama.',
+      });
+      return;
+    }
+
+    if (!verifyPasscodeScrypt(passcode, stored.salt, stored.hash)) {
+      recordLoginFailure(ip);
+      res.status(401).json({error: 'Kata sandi admin salah.'});
+      return;
+    }
+
+    loginAttempts.delete(ip);
+    res.json({token: signAdminToken(stored.adminLabel), adminLabel: stored.adminLabel});
+  });
+
+  app.get('/api/admin/me', (req: Request, res: Response) => {
+    const check = verifyVerifiedAdminFromRequest(req);
+    if (!check.ok) {
+      res.status(check.status).json({error: check.error});
+      return;
+    }
+    res.json({authenticated: true, adminLabel: check.adminLabel});
+  });
+
+  app.get('/api/places', (req: Request, res: Response) => {
+    const category =
+      req.query.category === 'wisata' || req.query.category === 'olahraga'
+        ? req.query.category
+        : undefined;
+    const all = readJson<StoredPlaceRecord[]>(PLACES_FILE, INITIAL_PLACES);
+    const filtered = category ? all.filter((p) => p.category === category) : all;
+    filtered.sort((a, b) => b.cachedAt.localeCompare(a.cachedAt));
+    res.json({places: filtered});
+  });
+
+  app.post('/api/places', requireVerifiedAdmin, (req: Request, res: Response) => {
+    const id = `adm-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const parsed = buildPlaceRecordFromInput(id, (req.body ?? {}) as Record<string, unknown>);
+    if (!parsed.ok) {
+      res.status(400).json({error: parsed.error});
+      return;
+    }
+    const existing = readJson<StoredPlaceRecord[]>(PLACES_FILE, INITIAL_PLACES);
+    existing.unshift(parsed.place);
+    writeJson(PLACES_FILE, existing);
+    res.status(201).json({place: parsed.place});
+  });
+
+  app.put('/api/places/:id', requireVerifiedAdmin, (req: Request, res: Response) => {
+    const rawId = typeof req.params.id === 'string' ? req.params.id : '';
+    const safeId = sanitizePlaceIdParam(rawId);
+    const parsed = buildPlaceRecordFromInput(safeId, (req.body ?? {}) as Record<string, unknown>);
+    if (!parsed.ok) {
+      res.status(400).json({error: parsed.error});
+      return;
+    }
+    const existing = readJson<StoredPlaceRecord[]>(PLACES_FILE, INITIAL_PLACES);
+    const idx = existing.findIndex((p) => p.id === safeId);
+    if (idx >= 0) {
+      existing[idx] = parsed.place;
+    } else {
+      existing.unshift(parsed.place);
+    }
+    writeJson(PLACES_FILE, existing);
+    res.json({place: parsed.place});
+  });
+
+  app.delete('/api/places/:id', requireVerifiedAdmin, (req: Request, res: Response) => {
+    const rawId = typeof req.params.id === 'string' ? req.params.id : '';
+    const safeId = sanitizePlaceIdParam(rawId);
+    const existing = readJson<StoredPlaceRecord[]>(PLACES_FILE, INITIAL_PLACES);
+    const next = existing.filter((p) => p.id !== safeId);
+    if (next.length === existing.length) {
+      res.status(404).json({error: 'Lokasi tidak ditemukan.'});
+      return;
+    }
+    writeJson(PLACES_FILE, next);
+    res.json({deleted: true, id: safeId});
+  });
+
+  app.get('/api/places/discover', async (req: Request, res: Response) => {
+    const mode = req.query.mode === 'olahraga' ? 'olahraga' : 'wisata';
+    const latNum = Number(req.query.lat ?? -2.4177);
+    const lngNum = Number(req.query.lng ?? 115.2494);
+    const hubId = typeof req.query.hubId === 'string' ? req.query.hubId.trim().slice(0, 60) : 'amuntai-tengah';
+    const hubName = typeof req.query.hubName === 'string' ? req.query.hubName.trim().slice(0, 60) : 'Amuntai Tengah';
+    const villageName = typeof req.query.villageName === 'string' ? req.query.villageName.trim().slice(0, 80) : '';
+    const qText = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
+
+    const safeLat = Number.isFinite(latNum) && latNum >= -90 && latNum <= 90 ? latNum : -2.4177;
+    const safeLng = Number.isFinite(lngNum) && lngNum >= -180 && lngNum <= 180 ? lngNum : 115.2494;
+    const cacheKey = `${mode}:${hubId}:${villageName.toLowerCase()}:${qText.toLowerCase()}:${safeLat.toFixed(2)},${safeLng.toFixed(2)}`;
+    const now = Date.now();
+    const cached = osmDiscoveryCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      res.json({places: cached.places, resolvedCenter: cached.resolvedCenter});
+      return;
+    }
+
+    let searchLat = safeLat;
+    let searchLng = safeLng;
+    let resolvedCenter: {lat: number; lng: number} | null = null;
+
+    try {
+      // Optional free Nominatim geocoding when searching specific village or keyword
+      if (villageName || qText) {
+        const nomQuery = qText
+          ? `${qText}, ${villageName ? `${villageName}, ` : ''}${hubName}, Hulu Sungai Utara, Kalimantan Selatan`
+          : `${villageName}, ${hubName}, Hulu Sungai Utara, Kalimantan Selatan`;
+        const nomUrl = new URL('https://nominatim.openstreetmap.org/search');
+        nomUrl.searchParams.set('q', nomQuery);
+        nomUrl.searchParams.set('format', 'jsonv2');
+        nomUrl.searchParams.set('limit', '3');
+        nomUrl.searchParams.set('countrycodes', 'id');
+
+        const nomRes = await fetch(nomUrl.toString(), {
+          signal: AbortSignal.timeout(4500),
+          headers: {'User-Agent': 'JelajahNusaHSU/1.0 (OpenStreetMap Community App)'},
+        });
+        if (nomRes.ok) {
+          const nomItems = (await nomRes.json()) as Array<{lat?: string; lon?: string}>;
+          const first = nomItems[0];
+          const fLat = Number(first?.lat);
+          const fLng = Number(first?.lon);
+          if (Number.isFinite(fLat) && Number.isFinite(fLng)) {
+            searchLat = fLat;
+            searchLng = fLng;
+            resolvedCenter = {lat: fLat, lng: fLng};
+          }
+        }
+      }
+
+      const radius = mode === 'olahraga' ? 10000 : 16000;
+      const overpassQuery =
+        mode === 'wisata'
+          ? `[out:json][timeout:6];(node["tourism"](around:${radius},${searchLat},${searchLng});way["tourism"](around:${radius},${searchLat},${searchLng});node["historic"](around:${radius},${searchLat},${searchLng});node["leisure"="park"](around:${radius},${searchLat},${searchLng});way["leisure"="park"](around:${radius},${searchLat},${searchLng}););out center 18;`
+          : `[out:json][timeout:6];(node["leisure"~"sports_centre|stadium|pitch|fitness_centre|swimming_pool|track"](around:${radius},${searchLat},${searchLng});way["leisure"~"sports_centre|stadium|pitch|fitness_centre|swimming_pool|track"](around:${radius},${searchLat},${searchLng});node["sport"](around:${radius},${searchLat},${searchLng}););out center 18;`;
+
+      const ovRes = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        signal: AbortSignal.timeout(6000),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'User-Agent': 'JelajahNusaHSU/1.0',
+        },
+        body: `data=${encodeURIComponent(overpassQuery)}`,
+      });
+
+      const discovered: StoredPlaceRecord[] = [];
+      if (ovRes.ok) {
+        const ovData = (await ovRes.json()) as {
+          elements?: Array<{
+            type: string;
+            id: number;
+            lat?: number;
+            lon?: number;
+            center?: {lat: number; lon: number};
+            tags?: Record<string, string>;
+          }>;
+        };
+        for (const el of ovData.elements ?? []) {
+          const tags = el.tags ?? {};
+          const pName = (tags.name || tags['name:id'] || '').trim();
+          const ptLat = typeof el.lat === 'number' ? el.lat : el.center?.lat;
+          const ptLng = typeof el.lon === 'number' ? el.lon : el.center?.lon;
+          if (!pName || typeof ptLat !== 'number' || typeof ptLng !== 'number') continue;
+          const subCat = inferSubCategoryFromOsmTags(mode, tags);
+          discovered.push({
+            id: `osm-${el.type}-${el.id}`,
+            name: pName.slice(0, 140),
+            address: buildOsmAddress(tags, hubName),
+            location: {lat: ptLat, lng: ptLng},
+            category: mode,
+            subCategory: subCat,
+            primaryTypeDisplayName: `${subCat} · OpenStreetMap`,
+            businessStatus: 'OPERATIONAL',
+            openingHoursSummary: tags.opening_hours || undefined,
+            weekdayDescriptions: tags.opening_hours ? [tags.opening_hours] : undefined,
+            nationalPhoneNumber: tags.phone || tags['contact:phone'] || undefined,
+            websiteUri: sanitizeSafePlaceUrl(tags.website || tags['contact:website']) || undefined,
+            cachedAt: new Date().toISOString(),
+            isAdminManaged: false,
+            kecamatanId: hubId,
+            kecamatanName: hubName,
+          });
+        }
+      }
+
+      if (osmDiscoveryCache.size >= 80) {
+        const oldestKey = osmDiscoveryCache.keys().next().value;
+        if (oldestKey) osmDiscoveryCache.delete(oldestKey);
+      }
+      osmDiscoveryCache.set(cacheKey, {
+        expiresAt: now + 15 * 60 * 1000,
+        places: discovered,
+        resolvedCenter,
+      });
+
+      res.json({places: discovered, resolvedCenter});
+    } catch {
+      res.json({places: [], resolvedCenter});
+    }
+  });
+
+  app.post('/api/route', async (req: Request, res: Response) => {
+    const body = req.body as {
+      origin?: {lat?: unknown; lng?: unknown};
+      destination?: {lat?: unknown; lng?: unknown};
+      travelMode?: unknown;
+    };
+    const oLat = Number(body?.origin?.lat);
+    const oLng = Number(body?.origin?.lng);
+    const dLat = Number(body?.destination?.lat);
+    const dLng = Number(body?.destination?.lng);
+    if (
+      !Number.isFinite(oLat) ||
+      !Number.isFinite(oLng) ||
+      !Number.isFinite(dLat) ||
+      !Number.isFinite(dLng) ||
+      oLat < -90 ||
+      oLat > 90 ||
+      dLat < -90 ||
+      dLat > 90 ||
+      oLng < -180 ||
+      oLng > 180 ||
+      dLng < -180 ||
+      dLng > 180
+    ) {
+      res.status(400).json({error: 'Koordinat asal atau tujuan tidak valid.'});
+      return;
+    }
+
+    const validModes = ['DRIVING', 'TWO_WHEELER', 'WALKING', 'BICYCLING', 'TRANSIT'] as const;
+    const travelMode = validModes.includes(body?.travelMode as (typeof validModes)[number])
+      ? (body.travelMode as (typeof validModes)[number])
+      : 'DRIVING';
+    const osrmProfile =
+      travelMode === 'WALKING' ? 'foot' : travelMode === 'BICYCLING' ? 'bike' : 'driving';
+
+    try {
+      const osrmUrl = `https://router.project-osrm.org/route/v1/${osrmProfile}/${oLng},${oLat};${dLng},${dLat}?overview=full&geometries=geojson&steps=true`;
+      const osrmRes = await fetch(osrmUrl, {
+        signal: AbortSignal.timeout(6000),
+        headers: {'User-Agent': 'JelajahNusaHSU/1.0'},
+      });
+
+      if (osrmRes.ok) {
+        const osrmJson = (await osrmRes.json()) as {
+          code?: string;
+          routes?: Array<{
+            distance?: number;
+            duration?: number;
+            geometry?: {coordinates?: Array<[number, number]>};
+            legs?: Array<{
+              steps?: Array<{
+                distance?: number;
+                duration?: number;
+                name?: string;
+                maneuver?: {type?: string; modifier?: string; location?: [number, number]};
+              }>;
+            }>;
+          }>;
+        };
+        const route = osrmJson.routes?.[0];
+        if (osrmJson.code === 'Ok' && route) {
+          const pathPoints = (route.geometry?.coordinates ?? []).map(([lon, lat]) => ({lat, lng: lon}));
+          const rawSteps = route.legs?.[0]?.steps ?? [];
+          const steps = rawSteps.map((st, idx) => ({
+            index: idx + 1,
+            instruction: formatOsrmStepInstruction(st),
+            distanceMeters: Math.round(Number(st.distance ?? 0)),
+            durationSeconds: Math.max(1, Math.round(Number(st.duration ?? 0))),
+            startLocation: st.maneuver?.location
+              ? {lat: st.maneuver.location[1], lng: st.maneuver.location[0]}
+              : undefined,
+          }));
+          const baseDuration = Number(route.duration ?? 300);
+          const adjustedDuration =
+            travelMode === 'TWO_WHEELER' ? Math.round(baseDuration * 0.85) : Math.round(baseDuration);
+
+          res.json({
+            distanceMeters: Math.round(Number(route.distance ?? haversineMetersServer({lat: oLat, lng: oLng}, {lat: dLat, lng: dLng}))),
+            durationSeconds: Math.max(60, adjustedDuration),
+            path: pathPoints.length > 1 ? pathPoints : [{lat: oLat, lng: oLng}, {lat: dLat, lng: dLng}],
+            steps,
+            fallback: false,
+          });
+          return;
+        }
+      }
+    } catch {
+      // Graceful fallback below
+    }
+
+    const directMeters = haversineMetersServer({lat: oLat, lng: oLng}, {lat: dLat, lng: dLng});
+    const estimatedRoadMeters = Math.round(directMeters * 1.25);
+    const speedMps =
+      travelMode === 'WALKING'
+        ? 1.35
+        : travelMode === 'BICYCLING'
+          ? 4.2
+          : travelMode === 'TWO_WHEELER'
+            ? 11.5
+            : 10.5;
+    const durationSeconds = Math.max(60, Math.round(estimatedRoadMeters / speedMps));
+
+    res.json({
+      distanceMeters: estimatedRoadMeters,
+      durationSeconds,
+      path: [
+        {lat: oLat, lng: oLng},
+        {lat: dLat, lng: dLng},
+      ],
+      steps: [
+        {
+          index: 1,
+          instruction: 'Ikuti jalur menuju lokasi tujuan sesuai penanda peta',
+          distanceMeters: estimatedRoadMeters,
+          durationSeconds,
+        },
+        {
+          index: 2,
+          instruction: 'Tiba di lokasi tujuan',
+          distanceMeters: 0,
+          durationSeconds: 0,
+        },
+      ],
+      fallback: true,
     });
   });
 
@@ -1224,20 +2150,8 @@ async function startServer(): Promise<void> {
     app.use(express.static(distDir, {index: false}));
     app.get('*', (_req: Request, res: Response) => {
       const indexPath = path.join(distDir, 'index.html');
-      try {
-        let html = fs.readFileSync(indexPath, 'utf8');
-        const runtimePayload = JSON.stringify({
-          mapsApiKey: process.env.VITE_GOOGLE_MAPS_API_KEY ?? '',
-        }).replace(/</g, '\\u003c');
-        html = html.replace(
-          '</head>',
-          `<script>window.__APP_RUNTIME_CONFIG__=${runtimePayload};</script></head>`
-        );
-        res.setHeader('Cache-Control', 'no-store');
-        res.type('html').send(html);
-      } catch {
-        res.sendFile(indexPath);
-      }
+      res.setHeader('Cache-Control', 'no-store');
+      res.sendFile(indexPath);
     });
   }
 

@@ -1,16 +1,9 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {
-  AdvancedMarker,
-  APILoadingStatus,
-  Map as GoogleMap,
-  Pin,
-  useApiLoadingStatus,
-} from '@vis.gl/react-google-maps';
-import type {User} from 'firebase/auth';
-import {
   Check,
   Compass,
   Dumbbell,
+  KeyRound,
   LocateFixed,
   Lock,
   LogOut,
@@ -31,9 +24,10 @@ import {
   deleteCustomPlace,
   upsertCustomPlace,
 } from '../lib/customPlacesService';
-import {getAdminAuthHeaders} from '../lib/firebase';
+import {type AdminStatus, getAdminAuthHeaders} from '../lib/adminAuth';
 import {AdminNewsPanel} from './AdminNewsPanel';
 import {AdminReviewsPanel} from './AdminReviewsPanel';
+import {LeafletMapView} from './LeafletMapView';
 
 interface AdminPlacesModalProps {
   isOpen: boolean;
@@ -44,15 +38,15 @@ interface AdminPlacesModalProps {
   initialEventToEdit?: PeriodicEvent | null;
   onClearInitialEventToEdit?: () => void;
   onClose: () => void;
-  user: User | null;
   isAdmin: boolean;
+  adminLabel: string;
+  adminStatus: AdminStatus | null;
   authLoading: boolean;
   signingIn?: boolean;
   authError: string | null;
-  authSuggestRedirect?: boolean;
-  onSignIn: () => Promise<void>;
-  onSignInRedirect?: () => Promise<void>;
-  onSignOut: () => Promise<void>;
+  onClaimAdmin: (passcode: string, label?: string) => Promise<void>;
+  onLoginAdmin: (passcode: string) => Promise<void>;
+  onSignOut: () => void;
   customPlaces: CachedPlace[];
   onPlacesChanged: () => Promise<void>;
   onSelectOnMap: (place: CachedPlace) => void;
@@ -60,7 +54,6 @@ interface AdminPlacesModalProps {
   onEventCreated: (event: PeriodicEvent) => void;
   onEventUpdated: (event: PeriodicEvent) => void;
   onEventDeleted: (eventId: string) => void;
-  mapsApiAvailable?: boolean;
 }
 
 const WISATA_SUBCATEGORIES = [
@@ -109,14 +102,14 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
   initialEventToEdit = null,
   onClearInitialEventToEdit,
   onClose,
-  user,
   isAdmin,
+  adminLabel,
+  adminStatus,
   authLoading,
   signingIn = false,
   authError,
-  authSuggestRedirect = false,
-  onSignIn,
-  onSignInRedirect,
+  onClaimAdmin,
+  onLoginAdmin,
   onSignOut,
   customPlaces,
   onPlacesChanged,
@@ -125,14 +118,13 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
   onEventCreated,
   onEventUpdated,
   onEventDeleted,
-  mapsApiAvailable = true,
 }) => {
-  const apiStatus = useApiLoadingStatus();
-  const canRenderPickerMap =
-    mapsApiAvailable &&
-    apiStatus !== APILoadingStatus.AUTH_FAILURE &&
-    apiStatus !== APILoadingStatus.FAILED;
   const [adminSection, setAdminSection] = useState<'places' | 'news' | 'reviews'>(initialSection);
+  const [passcodeInput, setPasscodeInput] = useState<string>('');
+  const [confirmPasscodeInput, setConfirmPasscodeInput] = useState<string>('');
+  const [adminLabelInput, setAdminLabelInput] = useState<string>('Admin JelajahNusa');
+  const [localAuthError, setLocalAuthError] = useState<string | null>(null);
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isEditingExternal, setIsEditingExternal] = useState<boolean>(false);
   const [category, setCategory] = useState<'wisata' | 'olahraga'>(initialCategory);
@@ -373,9 +365,36 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
     setAdminSection('news');
   }, [isOpen, initialEventToEdit]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmitAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !isAdmin) return;
+    setLocalAuthError(null);
+    const trimmedPass = passcodeInput.trim();
+    if (!adminStatus?.configured) {
+      if (trimmedPass.length < 6) {
+        setLocalAuthError('Kata sandi admin minimal 6 karakter.');
+        return;
+      }
+      if (trimmedPass !== confirmPasscodeInput.trim()) {
+        setLocalAuthError('Konfirmasi kata sandi tidak cocok.');
+        return;
+      }
+      await onClaimAdmin(trimmedPass, adminLabelInput.trim() || 'Admin JelajahNusa');
+      setPasscodeInput('');
+      setConfirmPasscodeInput('');
+      return;
+    }
+
+    if (!trimmedPass) {
+      setLocalAuthError('Masukkan kata sandi admin.');
+      return;
+    }
+    await onLoginAdmin(trimmedPass);
+    setPasscodeInput('');
+  };
+
+  const handleSubmitPlace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAdmin) return;
     setFormError(null);
     setFormSuccess(null);
 
@@ -416,22 +435,26 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
     setSubmitting(true);
     try {
       if (editingId) {
-        await upsertCustomPlace(editingId, payload, user);
+        await upsertCustomPlace(editingId, payload);
         setFormSuccess(
           isEditingExternal
             ? `Pembaruan data "${payload.name}" telah disimpan ke direktori admin.`
             : `Data "${payload.name}" berhasil diperbarui.`
         );
       } else {
-        await createCustomPlace(payload, user);
+        await createCustomPlace(payload);
         setFormSuccess(
           `${payload.category === 'wisata' ? 'Destinasi wisata' : 'Sarana olahraga'} "${payload.name}" berhasil ditambahkan.`
         );
       }
       await onPlacesChanged();
       resetForm(category);
-    } catch {
-      setFormError('Gagal menyimpan data ke basis data. Pastikan akun memiliki akses admin terverifikasi.');
+    } catch (err) {
+      setFormError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Gagal menyimpan data ke server. Pastikan sesi admin aktif.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -456,6 +479,9 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
   };
 
   if (!isOpen) return null;
+
+  const isFirstRunSetup = Boolean(adminStatus && !adminStatus.configured);
+  const displayedAuthError = localAuthError ?? authError;
 
   return (
     <div
@@ -499,85 +525,98 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {authLoading ? (
             <div className="py-16 text-center text-sm text-neutral-500">
-              Memeriksa status masuk admin...
+              Memeriksa status autentikasi admin...
             </div>
-          ) : !user ? (
-            <div className="mx-auto max-w-md rounded-2xl border border-neutral-200 bg-neutral-50 p-6 sm:p-8 text-center space-y-4">
+          ) : !isAdmin ? (
+            <form
+              onSubmit={(e) => void handleSubmitAuth(e)}
+              className="mx-auto max-w-md rounded-2xl border border-neutral-200 bg-neutral-50 p-6 sm:p-8 space-y-4"
+            >
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-900 text-white">
-                <Lock className="h-5 w-5" aria-hidden="true" />
+                <KeyRound className="h-5 w-5" aria-hidden="true" />
               </div>
-              <div className="space-y-1.5">
+
+              <div className="space-y-1.5 text-center">
                 <h3 className="font-display text-lg font-bold text-neutral-950">
-                  Masuk sebagai Admin
+                  {isFirstRunSetup ? 'Buat Kata Sandi Admin Pertama' : 'Masuk ke Panel Admin'}
                 </h3>
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  Gunakan akun Google Admin yang terdaftar untuk menambah, memperbarui, atau menghapus daftar tempat wisata serta sarana dan prasarana olahraga.
+                  {isFirstRunSetup
+                    ? 'Situs ini berjalan mandiri tanpa layanan berbayar. Tentukan kata sandi admin pertama kali untuk mengelola lokasi wisata, sarana olahraga, berita, dan ulasan.'
+                    : 'Masukkan kata sandi admin untuk menambah, memperbarui, atau menghapus lokasi wisata, sarana olahraga, berita, dan ulasan.'}
                 </p>
               </div>
-              {authError && (
+
+              {isFirstRunSetup && (
+                <div>
+                  <label htmlFor="adm-auth-label" className="block text-xs font-semibold text-neutral-700">
+                    Nama / Label Pengelola (Opsional)
+                  </label>
+                  <input
+                    id="adm-auth-label"
+                    type="text"
+                    maxLength={80}
+                    value={adminLabelInput}
+                    onChange={(e) => setAdminLabelInput(e.target.value)}
+                    placeholder="Admin Disporapar HSU"
+                    className="mt-1 min-h-[42px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="adm-auth-pass" className="block text-xs font-semibold text-neutral-700">
+                  Kata Sandi Admin {isFirstRunSetup ? '(Min. 6 karakter)' : ''}
+                </label>
+                <input
+                  id="adm-auth-pass"
+                  type="password"
+                  autoComplete={isFirstRunSetup ? 'new-password' : 'current-password'}
+                  required
+                  value={passcodeInput}
+                  onChange={(e) => setPasscodeInput(e.target.value)}
+                  placeholder="Masukkan kata sandi..."
+                  className="mt-1 min-h-[42px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                />
+              </div>
+
+              {isFirstRunSetup && (
+                <div>
+                  <label htmlFor="adm-auth-confirm" className="block text-xs font-semibold text-neutral-700">
+                    Konfirmasi Kata Sandi Admin
+                  </label>
+                  <input
+                    id="adm-auth-confirm"
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    value={confirmPasscodeInput}
+                    onChange={(e) => setConfirmPasscodeInput(e.target.value)}
+                    placeholder="Ulangi kata sandi..."
+                    className="mt-1 min-h-[42px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                  />
+                </div>
+              )}
+
+              {displayedAuthError && (
                 <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 leading-relaxed">
-                  {authError}
+                  {displayedAuthError}
                 </p>
               )}
+
               <button
-                type="button"
+                type="submit"
                 disabled={signingIn}
-                onClick={() => void onSignIn()}
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-950 disabled:opacity-60 cursor-pointer"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                {signingIn ? 'Menghubungkan ke Google...' : 'Masuk dengan Google (Admin)'}
+                {signingIn
+                  ? 'Memproses...'
+                  : isFirstRunSetup
+                    ? 'Simpan Kata Sandi & Masuk'
+                    : 'Masuk sebagai Admin'}
               </button>
-
-              {(() => {
-                const isEmbedded = typeof window !== 'undefined' && window.self !== window.top;
-                if (!authSuggestRedirect && !isEmbedded) return null;
-                return (
-                  <div className="space-y-2 pt-1">
-                    {isEmbedded ? (
-                      <a
-                        href={typeof window !== 'undefined' ? window.location.href : '/'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
-                      >
-                        Buka Aplikasi di Tab Baru untuk Login
-                      </a>
-                    ) : (
-                      onSignInRedirect && (
-                        <button
-                          type="button"
-                          disabled={signingIn}
-                          onClick={() => void onSignInRedirect()}
-                          className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 disabled:opacity-60 cursor-pointer"
-                        >
-                          Masuk Tanpa Pop-up (Halaman Penuh)
-                        </button>
-                      )
-                    )}
-                  </div>
-                );
-              })()}
-            </div>
-          ) : !isAdmin ? (
-            <div className="mx-auto max-w-md rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center space-y-4">
-              <div className="space-y-1.5">
-                <h3 className="font-display text-base font-bold text-neutral-950">
-                  Akses Dibatasi untuk Admin
-                </h3>
-                <p className="text-sm text-neutral-700 leading-relaxed">
-                  Akun <strong>{user.email}</strong> tidak terdaftar sebagai administrator. Silakan keluar dan masuk menggunakan akun admin resmi.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void onSignOut()}
-                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Keluar &amp; Ganti Akun
-              </button>
-            </div>
+            </form>
           ) : (
             <div className="space-y-6">
               {/* Signed-in Admin Bar */}
@@ -586,13 +625,12 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
                   <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
                   <span>
                     Masuk sebagai Admin:{' '}
-                    <strong className="font-semibold">{user.displayName || user.email}</strong>
-                    {user.displayName && user.email ? ` (${user.email})` : ''}
+                    <strong className="font-semibold">{adminLabel || 'Admin JelajahNusa'}</strong>
                   </span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => void onSignOut()}
+                  onClick={onSignOut}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-100 cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
@@ -655,7 +693,7 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Left Column: Add / Edit Form */}
                 <form
-                  onSubmit={(e) => void handleSubmit(e)}
+                  onSubmit={(e) => void handleSubmitPlace(e)}
                   className="lg:col-span-7 space-y-4 rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-3">
@@ -822,7 +860,7 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Interactive Coordinate Picker */}
+                  {/* Interactive OpenStreetMap Coordinate Picker */}
                   <div className="rounded-xl border border-neutral-200 bg-white p-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs font-semibold text-neutral-800">
@@ -838,38 +876,19 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
                       </button>
                     </div>
 
-                    {canRenderPickerMap ? (
-                      <div className="h-44 w-full overflow-hidden rounded-lg border border-neutral-200">
-                        <GoogleMap
-                          defaultCenter={parsedCoord}
-                          center={parsedCoord}
-                          defaultZoom={13}
-                          gestureHandling="greedy"
-                          mapId="DEMO_MAP_ID"
-                          internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
-                          onClick={(ev) => {
-                            const clicked = ev.detail.latLng;
-                            if (clicked) {
-                              setLatStr(clicked.lat.toFixed(6));
-                              setLngStr(clicked.lng.toFixed(6));
-                            }
-                          }}
-                          className="h-full w-full"
-                        >
-                          <AdvancedMarker position={parsedCoord} title={name || 'Titik Lokasi'}>
-                            <Pin
-                              background={category === 'olahraga' ? '#2563EB' : '#059669'}
-                              borderColor="#FFFFFF"
-                              glyphColor="#FFFFFF"
-                            />
-                          </AdvancedMarker>
-                        </GoogleMap>
-                      </div>
-                    ) : (
-                      <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                        Peta interaktif Google Maps sedang tidak tersedia. Anda tetap dapat mengisi Latitude/Longitude secara manual atau menekan tombol &ldquo;Gunakan GPS Saya&rdquo;.
-                      </div>
-                    )}
+                    <div className="h-44 w-full overflow-hidden rounded-lg border border-neutral-200">
+                      <LeafletMapView
+                        compact
+                        center={parsedCoord}
+                        zoom={14}
+                        pickerMarker={parsedCoord}
+                        pickerColor={category === 'olahraga' ? '#2563EB' : '#059669'}
+                        onMapClick={(pt) => {
+                          setLatStr(pt.lat.toFixed(6));
+                          setLngStr(pt.lng.toFixed(6));
+                        }}
+                      />
+                    </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
