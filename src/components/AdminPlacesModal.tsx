@@ -3,16 +3,13 @@ import {
   Check,
   Compass,
   Dumbbell,
-  KeyRound,
   LocateFixed,
-  Lock,
-  LogOut,
   MapPin,
   MessageSquare,
   Newspaper,
   Pencil,
   Plus,
-  ShieldCheck,
+  SlidersHorizontal,
   Trash2,
   Upload,
   X,
@@ -24,7 +21,6 @@ import {
   deleteCustomPlace,
   upsertCustomPlace,
 } from '../lib/customPlacesService';
-import {type AdminStatus, getAdminAuthHeaders} from '../lib/adminAuth';
 import {AdminNewsPanel} from './AdminNewsPanel';
 import {AdminReviewsPanel} from './AdminReviewsPanel';
 import {LeafletMapView} from './LeafletMapView';
@@ -38,15 +34,6 @@ interface AdminPlacesModalProps {
   initialEventToEdit?: PeriodicEvent | null;
   onClearInitialEventToEdit?: () => void;
   onClose: () => void;
-  isAdmin: boolean;
-  adminLabel: string;
-  adminStatus: AdminStatus | null;
-  authLoading: boolean;
-  signingIn?: boolean;
-  authError: string | null;
-  onClaimAdmin: (passcode: string, label?: string) => Promise<void>;
-  onLoginAdmin: (passcode: string) => Promise<void>;
-  onSignOut: () => void;
   customPlaces: CachedPlace[];
   onPlacesChanged: () => Promise<void>;
   onSelectOnMap: (place: CachedPlace) => void;
@@ -102,15 +89,6 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
   initialEventToEdit = null,
   onClearInitialEventToEdit,
   onClose,
-  isAdmin,
-  adminLabel,
-  adminStatus,
-  authLoading,
-  signingIn = false,
-  authError,
-  onClaimAdmin,
-  onLoginAdmin,
-  onSignOut,
   customPlaces,
   onPlacesChanged,
   onSelectOnMap,
@@ -120,10 +98,6 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
   onEventDeleted,
 }) => {
   const [adminSection, setAdminSection] = useState<'places' | 'news' | 'reviews'>(initialSection);
-  const [passcodeInput, setPasscodeInput] = useState<string>('');
-  const [confirmPasscodeInput, setConfirmPasscodeInput] = useState<string>('');
-  const [adminLabelInput, setAdminLabelInput] = useState<string>('Admin JelajahNusa');
-  const [localAuthError, setLocalAuthError] = useState<string | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isEditingExternal, setIsEditingExternal] = useState<boolean>(false);
@@ -289,12 +263,10 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
       if (typeof reader.result !== 'string') return;
       setUploadingPhoto(true);
       try {
-        const authHeaders = await getAdminAuthHeaders();
         const res = await fetch('/api/events/upload-media', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            ...authHeaders,
           },
           body: JSON.stringify({dataUrl: reader.result}),
         });
@@ -365,36 +337,8 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
     setAdminSection('news');
   }, [isOpen, initialEventToEdit]);
 
-  const handleSubmitAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLocalAuthError(null);
-    const trimmedPass = passcodeInput.trim();
-    if (!adminStatus?.configured) {
-      if (trimmedPass.length < 6) {
-        setLocalAuthError('Kata sandi admin minimal 6 karakter.');
-        return;
-      }
-      if (trimmedPass !== confirmPasscodeInput.trim()) {
-        setLocalAuthError('Konfirmasi kata sandi tidak cocok.');
-        return;
-      }
-      await onClaimAdmin(trimmedPass, adminLabelInput.trim() || 'Admin JelajahNusa');
-      setPasscodeInput('');
-      setConfirmPasscodeInput('');
-      return;
-    }
-
-    if (!trimmedPass) {
-      setLocalAuthError('Masukkan kata sandi admin.');
-      return;
-    }
-    await onLoginAdmin(trimmedPass);
-    setPasscodeInput('');
-  };
-
   const handleSubmitPlace = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAdmin) return;
     setFormError(null);
     setFormSuccess(null);
 
@@ -438,7 +382,7 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
         await upsertCustomPlace(editingId, payload);
         setFormSuccess(
           isEditingExternal
-            ? `Pembaruan data "${payload.name}" telah disimpan ke direktori admin.`
+            ? `Pembaruan data "${payload.name}" telah disimpan ke direktori.`
             : `Data "${payload.name}" berhasil diperbarui.`
         );
       } else {
@@ -453,7 +397,7 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
       setFormError(
         err instanceof Error && err.message
           ? err.message
-          : 'Gagal menyimpan data ke server. Pastikan sesi admin aktif.'
+          : 'Gagal menyimpan data ke server.'
       );
     } finally {
       setSubmitting(false);
@@ -480,33 +424,26 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
 
   if (!isOpen) return null;
 
-  const isFirstRunSetup = Boolean(adminStatus && !adminStatus.configured);
-  const displayedAuthError = localAuthError ?? authError;
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-neutral-950/60 p-0 sm:p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="Panel Admin Kelola Daftar Wisata dan Sarana Olahraga"
+      aria-label="Kelola Daftar Wisata, Sarana Olahraga, Berita, dan Ulasan"
     >
       <div className="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl bg-white shadow-xl">
         {/* Modal Header */}
         <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
-              {isAdmin ? (
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Lock className="h-5 w-5" aria-hidden="true" />
-              )}
+              <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2 className="font-display text-base sm:text-lg font-bold text-neutral-950 truncate">
-                Panel Admin — Lokasi &amp; Berita Daerah
+                Kelola Data — Lokasi &amp; Berita Daerah
               </h2>
               <p className="text-xs text-neutral-500 truncate">
-                Kabupaten Hulu Sungai Utara · Kelola daftar wisata, sarana olahraga, dan warta berita
+                Kabupaten Hulu Sungai Utara · Tambah dan perbarui wisata, sarana olahraga, warta berita, dan ulasan
               </p>
             </div>
           </div>
@@ -514,7 +451,7 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup panel admin"
+            aria-label="Tutup panel kelola data"
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 hover:bg-neutral-200 hover:text-neutral-950 cursor-pointer"
           >
             <X className="h-4 w-4" />
@@ -523,668 +460,553 @@ export const AdminPlacesModal: React.FC<AdminPlacesModalProps> = ({
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-          {authLoading ? (
-            <div className="py-16 text-center text-sm text-neutral-500">
-              Memeriksa status autentikasi admin...
-            </div>
-          ) : !isAdmin ? (
-            <form
-              onSubmit={(e) => void handleSubmitAuth(e)}
-              className="mx-auto max-w-md rounded-2xl border border-neutral-200 bg-neutral-50 p-6 sm:p-8 space-y-4"
-            >
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-900 text-white">
-                <KeyRound className="h-5 w-5" aria-hidden="true" />
-              </div>
-
-              <div className="space-y-1.5 text-center">
-                <h3 className="font-display text-lg font-bold text-neutral-950">
-                  {isFirstRunSetup ? 'Buat Kata Sandi Admin Pertama' : 'Masuk ke Panel Admin'}
-                </h3>
-                <p className="text-sm text-neutral-600 leading-relaxed">
-                  {isFirstRunSetup
-                    ? 'Situs ini berjalan mandiri tanpa layanan berbayar. Tentukan kata sandi admin pertama kali untuk mengelola lokasi wisata, sarana olahraga, berita, dan ulasan.'
-                    : 'Masukkan kata sandi admin untuk menambah, memperbarui, atau menghapus lokasi wisata, sarana olahraga, berita, dan ulasan.'}
-                </p>
-              </div>
-
-              {isFirstRunSetup && (
-                <div>
-                  <label htmlFor="adm-auth-label" className="block text-xs font-semibold text-neutral-700">
-                    Nama / Label Pengelola (Opsional)
-                  </label>
-                  <input
-                    id="adm-auth-label"
-                    type="text"
-                    maxLength={80}
-                    value={adminLabelInput}
-                    onChange={(e) => setAdminLabelInput(e.target.value)}
-                    placeholder="Admin Disporapar HSU"
-                    className="mt-1 min-h-[42px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                  />
-                </div>
-              )}
-
-              <div>
-                <label htmlFor="adm-auth-pass" className="block text-xs font-semibold text-neutral-700">
-                  Kata Sandi Admin {isFirstRunSetup ? '(Min. 6 karakter)' : ''}
-                </label>
-                <input
-                  id="adm-auth-pass"
-                  type="password"
-                  autoComplete={isFirstRunSetup ? 'new-password' : 'current-password'}
-                  required
-                  value={passcodeInput}
-                  onChange={(e) => setPasscodeInput(e.target.value)}
-                  placeholder="Masukkan kata sandi..."
-                  className="mt-1 min-h-[42px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                />
-              </div>
-
-              {isFirstRunSetup && (
-                <div>
-                  <label htmlFor="adm-auth-confirm" className="block text-xs font-semibold text-neutral-700">
-                    Konfirmasi Kata Sandi Admin
-                  </label>
-                  <input
-                    id="adm-auth-confirm"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    value={confirmPasscodeInput}
-                    onChange={(e) => setConfirmPasscodeInput(e.target.value)}
-                    placeholder="Ulangi kata sandi..."
-                    className="mt-1 min-h-[42px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                  />
-                </div>
-              )}
-
-              {displayedAuthError && (
-                <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 leading-relaxed">
-                  {displayedAuthError}
-                </p>
-              )}
-
+          <div className="space-y-6">
+            {/* Section Switcher: Wisata & Olahraga / Berita / Ulasan */}
+            <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 pb-3">
               <button
-                type="submit"
-                disabled={signingIn}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-950 disabled:opacity-60 cursor-pointer"
+                type="button"
+                onClick={() => setAdminSection('places')}
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                  adminSection === 'places'
+                    ? 'border-emerald-800 bg-emerald-900 text-white'
+                    : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+                }`}
               >
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                {signingIn
-                  ? 'Memproses...'
-                  : isFirstRunSetup
-                    ? 'Simpan Kata Sandi & Masuk'
-                    : 'Masuk sebagai Admin'}
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                Wisata &amp; Sarana Olahraga
               </button>
-            </form>
-          ) : (
-            <div className="space-y-6">
-              {/* Signed-in Admin Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
-                <div className="flex items-center gap-2 text-xs sm:text-sm text-emerald-950">
-                  <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
-                  <span>
-                    Masuk sebagai Admin:{' '}
-                    <strong className="font-semibold">{adminLabel || 'Admin JelajahNusa'}</strong>
-                  </span>
+              <button
+                type="button"
+                onClick={() => setAdminSection('news')}
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                  adminSection === 'news'
+                    ? 'border-emerald-800 bg-emerald-900 text-white'
+                    : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+                }`}
+              >
+                <Newspaper className="h-4 w-4" aria-hidden="true" />
+                Ambil / Catat Berita
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdminSection('reviews')}
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                  adminSection === 'reviews'
+                    ? 'border-emerald-800 bg-emerald-900 text-white'
+                    : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+                }`}
+              >
+                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                Ulasan Pengunjung
+              </button>
+            </div>
+
+            {adminSection === 'news' ? (
+              <AdminNewsPanel
+                events={events}
+                initialEventToEdit={initialEventToEdit}
+                onClearInitialEventToEdit={onClearInitialEventToEdit}
+                onEventCreated={onEventCreated}
+                onEventUpdated={onEventUpdated}
+                onEventDeleted={onEventDeleted}
+              />
+            ) : adminSection === 'reviews' ? (
+              <AdminReviewsPanel />
+            ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Add / Edit Form */}
+              <form
+                onSubmit={(e) => void handleSubmitPlace(e)}
+                className="lg:col-span-7 space-y-4 rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-3">
+                  <h3 className="font-display text-sm sm:text-base font-bold text-neutral-950">
+                    {editingId ? 'Edit Data Lokasi' : 'Tambah Daftar Lokasi Baru'}
+                  </h3>
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={() => resetForm(category)}
+                      className="text-xs font-semibold text-neutral-600 hover:text-neutral-950 underline cursor-pointer"
+                    >
+                      Batal Edit
+                    </button>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-100 cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  Keluar
-                </button>
-              </div>
 
-              {/* Admin Section Switcher: Wisata & Olahraga / Berita / Ulasan */}
-              <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 pb-3">
-                <button
-                  type="button"
-                  onClick={() => setAdminSection('places')}
-                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                    adminSection === 'places'
-                      ? 'border-emerald-800 bg-emerald-900 text-white'
-                      : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
-                  }`}
-                >
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  Wisata &amp; Sarana Olahraga
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAdminSection('news')}
-                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                    adminSection === 'news'
-                      ? 'border-emerald-800 bg-emerald-900 text-white'
-                      : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
-                  }`}
-                >
-                  <Newspaper className="h-4 w-4" aria-hidden="true" />
-                  Ambil / Catat Berita
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAdminSection('reviews')}
-                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                    adminSection === 'reviews'
-                      ? 'border-emerald-800 bg-emerald-900 text-white'
-                      : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
-                  }`}
-                >
-                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                  Ulasan Pengunjung
-                </button>
-              </div>
-
-              {adminSection === 'news' ? (
-                <AdminNewsPanel
-                  events={events}
-                  initialEventToEdit={initialEventToEdit}
-                  onClearInitialEventToEdit={onClearInitialEventToEdit}
-                  onEventCreated={onEventCreated}
-                  onEventUpdated={onEventUpdated}
-                  onEventDeleted={onEventDeleted}
-                />
-              ) : adminSection === 'reviews' ? (
-                <AdminReviewsPanel />
-              ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Left Column: Add / Edit Form */}
-                <form
-                  onSubmit={(e) => void handleSubmitPlace(e)}
-                  className="lg:col-span-7 space-y-4 rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4 sm:p-5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-3">
-                    <h3 className="font-display text-sm sm:text-base font-bold text-neutral-950">
-                      {editingId ? 'Edit Data Lokasi' : 'Tambah Daftar Lokasi Baru'}
-                    </h3>
-                    {editingId && (
-                      <button
-                        type="button"
-                        onClick={() => resetForm(category)}
-                        className="text-xs font-semibold text-neutral-600 hover:text-neutral-950 underline cursor-pointer"
-                      >
-                        Batal Edit
-                      </button>
-                    )}
+                {/* Primary Category Toggle */}
+                <div>
+                  <span className="block text-xs font-semibold text-neutral-700 mb-1.5">
+                    Kategori Direktori
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchCategory('wisata')}
+                      className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                        category === 'wisata'
+                          ? 'border-emerald-800 bg-emerald-900 text-white'
+                          : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+                      }`}
+                    >
+                      <Compass className="h-4 w-4" aria-hidden="true" />
+                      Daftar Wisata
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchCategory('olahraga')}
+                      className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                        category === 'olahraga'
+                          ? 'border-emerald-800 bg-emerald-900 text-white'
+                          : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+                      }`}
+                    >
+                      <Dumbbell className="h-4 w-4" aria-hidden="true" />
+                      Sarana &amp; Prasarana Olahraga
+                    </button>
                   </div>
+                </div>
 
-                  {/* Primary Category Toggle */}
-                  <div>
-                    <span className="block text-xs font-semibold text-neutral-700 mb-1.5">
-                      Kategori Direktori
-                    </span>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleSwitchCategory('wisata')}
-                        className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                          category === 'wisata'
-                            ? 'border-emerald-800 bg-emerald-900 text-white'
-                            : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
-                        }`}
-                      >
-                        <Compass className="h-4 w-4" aria-hidden="true" />
-                        Daftar Wisata
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSwitchCategory('olahraga')}
-                        className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                          category === 'olahraga'
-                            ? 'border-emerald-800 bg-emerald-900 text-white'
-                            : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
-                        }`}
-                      >
-                        <Dumbbell className="h-4 w-4" aria-hidden="true" />
-                        Sarana &amp; Prasarana Olahraga
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="sm:col-span-2">
-                      <label htmlFor="adm-name" className="block text-xs font-semibold text-neutral-700">
-                        {category === 'wisata' ? 'Nama Tempat Wisata' : 'Nama Sarana / Prasarana Olahraga'} *
-                      </label>
-                      <input
-                        id="adm-name"
-                        type="text"
-                        required
-                        maxLength={140}
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder={
-                          category === 'wisata'
-                            ? 'Contoh: Wisata Rawa Danau Panggang'
-                            : 'Contoh: GOR Pangeran Suryanata Amuntai'
-                        }
-                        className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="adm-subcat" className="block text-xs font-semibold text-neutral-700">
-                        Jenis / Sub-Kategori *
-                      </label>
-                      <select
-                        id="adm-subcat"
-                        value={subCategory}
-                        onChange={(e) => setSubCategory(e.target.value)}
-                        className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      >
-                        {subCategoryOptions.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label htmlFor="adm-status" className="block text-xs font-semibold text-neutral-700">
-                        Status Operasional
-                      </label>
-                      <select
-                        id="adm-status"
-                        value={businessStatus}
-                        onChange={(e) =>
-                          setBusinessStatus(
-                            e.target.value as 'OPERATIONAL' | 'CLOSED_TEMPORARILY' | 'CLOSED_PERMANENTLY'
-                          )
-                        }
-                        className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      >
-                        <option value="OPERATIONAL">Beroperasi Normal</option>
-                        <option value="CLOSED_TEMPORARILY">Tutup Sementara</option>
-                        <option value="CLOSED_PERMANENTLY">Tutup Permanen</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label htmlFor="adm-kec" className="block text-xs font-semibold text-neutral-700">
-                        Kecamatan *
-                      </label>
-                      <select
-                        id="adm-kec"
-                        value={kecamatanId}
-                        onChange={(e) => handleKecamatanChange(e.target.value)}
-                        className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      >
-                        {HSU_HUBS.map((hub) => (
-                          <option key={hub.id} value={hub.id}>
-                            Kec. {hub.shortName}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label htmlFor="adm-village" className="block text-xs font-semibold text-neutral-700">
-                        Desa / Kelurahan (Opsional)
-                      </label>
-                      <select
-                        id="adm-village"
-                        value={villageLabel}
-                        onChange={(e) => setVillageLabel(e.target.value)}
-                        className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      >
-                        <option value="">Umum se-Kecamatan</option>
-                        {activeHub.villages.map((v) => {
-                          const label = `${v.type === 'Kelurahan' ? 'Kel.' : 'Desa'} ${v.name}`;
-                          return (
-                            <option key={label} value={label}>
-                              {label}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-
-                    <div className="sm:col-span-2">
-                      <label htmlFor="adm-address" className="block text-xs font-semibold text-neutral-700">
-                        Alamat Lengkap *
-                      </label>
-                      <input
-                        id="adm-address"
-                        type="text"
-                        required
-                        maxLength={240}
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        placeholder="Contoh: Jl. Negara Dipa, Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. HSU"
-                        className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Interactive OpenStreetMap Coordinate Picker */}
-                  <div className="rounded-xl border border-neutral-200 bg-white p-3.5 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-neutral-800">
-                        Titik Koordinat Peta (Klik di peta atau isi manual)
-                      </p>
-                      <button
-                        type="button"
-                        onClick={handleUseMyGps}
-                        className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
-                      >
-                        <LocateFixed className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-                        Gunakan GPS Saya
-                      </button>
-                    </div>
-
-                    <div className="h-44 w-full overflow-hidden rounded-lg border border-neutral-200">
-                      <LeafletMapView
-                        compact
-                        center={parsedCoord}
-                        zoom={14}
-                        pickerMarker={parsedCoord}
-                        pickerColor={category === 'olahraga' ? '#2563EB' : '#059669'}
-                        onMapClick={(pt) => {
-                          setLatStr(pt.lat.toFixed(6));
-                          setLngStr(pt.lng.toFixed(6));
-                        }}
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <div>
-                        <label htmlFor="adm-lat" className="block text-[11px] font-medium text-neutral-600">
-                          Latitude *
-                        </label>
-                        <input
-                          id="adm-lat"
-                          type="number"
-                          step="any"
-                          required
-                          value={latStr}
-                          onChange={(e) => setLatStr(e.target.value)}
-                          className="mt-1 min-h-[36px] w-full rounded-lg border border-neutral-300 bg-neutral-50 px-2.5 py-1 font-mono text-xs text-neutral-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="adm-lng" className="block text-[11px] font-medium text-neutral-600">
-                          Longitude *
-                        </label>
-                        <input
-                          id="adm-lng"
-                          type="number"
-                          step="any"
-                          required
-                          value={lngStr}
-                          onChange={(e) => setLngStr(e.target.value)}
-                          className="mt-1 min-h-[36px] w-full rounded-lg border border-neutral-300 bg-neutral-50 px-2.5 py-1 font-mono text-xs text-neutral-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Additional Profile Details */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label htmlFor="adm-hours" className="block text-xs font-semibold text-neutral-700">
-                        Jam Operasional (Opsional)
-                      </label>
-                      <input
-                        id="adm-hours"
-                        type="text"
-                        maxLength={300}
-                        value={openingHours}
-                        onChange={(e) => setOpeningHours(e.target.value)}
-                        placeholder="Senin–Minggu, 07.00–18.00 WITA"
-                        className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="adm-phone" className="block text-xs font-semibold text-neutral-700">
-                        Telepon Pengelola (Opsional)
-                      </label>
-                      <input
-                        id="adm-phone"
-                        type="text"
-                        maxLength={30}
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="0812-xxxx-xxxx"
-                        className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label htmlFor="adm-web" className="block text-xs font-semibold text-neutral-700">
-                        Situs / Tautan Resmi (Opsional)
-                      </label>
-                      <input
-                        id="adm-web"
-                        type="url"
-                        maxLength={400}
-                        value={website}
-                        onChange={(e) => setWebsite(e.target.value)}
-                        placeholder="https://..."
-                        className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Facilities Selection */}
-                  <div className="space-y-2">
-                    <span className="block text-xs font-semibold text-neutral-700">
-                      Fasilitas &amp; Akses (Maks. 8)
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {FACILITY_PRESETS[category].map((fac) => {
-                        const selected = facilities.includes(fac);
-                        return (
-                          <button
-                            key={fac}
-                            type="button"
-                            onClick={() => toggleFacility(fac)}
-                            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                              selected
-                                ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
-                                : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
-                            }`}
-                          >
-                            {selected && <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />}
-                            {fac}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        maxLength={60}
-                        value={customFacility}
-                        onChange={(e) => setCustomFacility(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            handleAddCustomFacility();
-                          }
-                        }}
-                        placeholder="Tambah fasilitas lainnya..."
-                        className="min-h-[36px] flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-1 text-xs text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleAddCustomFacility}
-                        className="rounded-lg border border-neutral-300 bg-white px-3 py-1 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
-                      >
-                        Tambah
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Photo Upload or URL */}
-                  <div className="space-y-2">
-                    <label htmlFor="adm-photo-url" className="block text-xs font-semibold text-neutral-700">
-                      Foto Lokasi (Unggah atau Tautan HTTPS)
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="sm:col-span-2">
+                    <label htmlFor="adm-name" className="block text-xs font-semibold text-neutral-700">
+                      {category === 'wisata' ? 'Nama Tempat Wisata' : 'Nama Sarana / Prasarana Olahraga'} *
                     </label>
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        id="adm-photo-url"
-                        type="text"
-                        maxLength={800}
-                        value={photoUrl}
-                        onChange={(e) => setPhotoUrl(e.target.value)}
-                        placeholder="https://... atau unggah berkas foto"
-                        className="min-h-[40px] flex-1 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
-                      />
-                      <label className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 whitespace-nowrap shrink-0">
-                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                        {uploadingPhoto ? 'Mengunggah...' : 'Unggah Foto'}
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp"
-                          onChange={handleUploadPhoto}
-                          className="sr-only"
-                        />
-                      </label>
-                    </div>
-                  </div>
-
-                  {/* Description */}
-                  <div>
-                    <label htmlFor="adm-summary" className="block text-xs font-semibold text-neutral-700">
-                      Deskripsi Profil Lokasi (Opsional)
-                    </label>
-                    <textarea
-                      id="adm-summary"
-                      rows={3}
-                      maxLength={800}
-                      value={summary}
-                      onChange={(e) => setSummary(e.target.value)}
-                      placeholder="Jelaskan daya tarik wisata, kondisi lapangan, atau informasi penting bagi pengunjung..."
-                      className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    <input
+                      id="adm-name"
+                      type="text"
+                      required
+                      maxLength={140}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder={
+                        category === 'wisata'
+                          ? 'Contoh: Wisata Rawa Danau Panggang'
+                          : 'Contoh: GOR Pangeran Suryanata Amuntai'
+                      }
+                      className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
                     />
                   </div>
 
-                  {formError && (
-                    <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                      {formError}
-                    </p>
-                  )}
-                  {formSuccess && (
-                    <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
-                      {formSuccess}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting || uploadingPhoto}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-neutral-950 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
-                  >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    {submitting
-                      ? 'Menyimpan...'
-                      : editingId
-                        ? 'Simpan Perubahan Lokasi'
-                        : category === 'wisata'
-                          ? 'Simpan ke Daftar Wisata'
-                          : 'Simpan ke Daftar Sarana Olahraga'}
-                  </button>
-                </form>
-
-                {/* Right Column: Existing Admin-Managed Directory */}
-                <div className="lg:col-span-5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-display text-sm sm:text-base font-bold text-neutral-950">
-                      Daftar Lokasi Terkelola ({filteredCustomPlaces.length})
-                    </h3>
-                    <div className="flex items-center gap-1 rounded-lg bg-neutral-100 p-1 text-xs">
-                      {[
-                        {id: 'all', label: 'Semua'},
-                        {id: 'wisata', label: 'Wisata'},
-                        {id: 'olahraga', label: 'Olahraga'},
-                      ].map((tab) => (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setListFilter(tab.id as 'all' | 'wisata' | 'olahraga')}
-                          className={`rounded-md px-2.5 py-1 font-medium cursor-pointer ${
-                            listFilter === tab.id
-                              ? 'bg-white text-neutral-950 shadow-xs'
-                              : 'text-neutral-600 hover:text-neutral-900'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
+                  <div>
+                    <label htmlFor="adm-subcat" className="block text-xs font-semibold text-neutral-700">
+                      Jenis / Sub-Kategori *
+                    </label>
+                    <select
+                      id="adm-subcat"
+                      value={subCategory}
+                      onChange={(e) => setSubCategory(e.target.value)}
+                      className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    >
+                      {subCategoryOptions.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
                       ))}
-                    </div>
+                    </select>
                   </div>
 
-                  {filteredCustomPlaces.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-xs text-neutral-500 leading-relaxed">
-                      Belum ada lokasi yang ditambahkan oleh admin pada kategori ini. Gunakan formulir di sebelah untuk menambah daftar wisata atau sarana olahraga baru.
+                  <div>
+                    <label htmlFor="adm-status" className="block text-xs font-semibold text-neutral-700">
+                      Status Operasional
+                    </label>
+                    <select
+                      id="adm-status"
+                      value={businessStatus}
+                      onChange={(e) =>
+                        setBusinessStatus(
+                          e.target.value as 'OPERATIONAL' | 'CLOSED_TEMPORARILY' | 'CLOSED_PERMANENTLY'
+                        )
+                      }
+                      className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    >
+                      <option value="OPERATIONAL">Beroperasi Normal</option>
+                      <option value="CLOSED_TEMPORARILY">Tutup Sementara</option>
+                      <option value="CLOSED_PERMANENTLY">Tutup Permanen</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="adm-kec" className="block text-xs font-semibold text-neutral-700">
+                      Kecamatan *
+                    </label>
+                    <select
+                      id="adm-kec"
+                      value={kecamatanId}
+                      onChange={(e) => handleKecamatanChange(e.target.value)}
+                      className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    >
+                      {HSU_HUBS.map((hub) => (
+                        <option key={hub.id} value={hub.id}>
+                          Kec. {hub.shortName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="adm-village" className="block text-xs font-semibold text-neutral-700">
+                      Desa / Kelurahan (Opsional)
+                    </label>
+                    <select
+                      id="adm-village"
+                      value={villageLabel}
+                      onChange={(e) => setVillageLabel(e.target.value)}
+                      className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    >
+                      <option value="">Umum se-Kecamatan</option>
+                      {activeHub.villages.map((v) => {
+                        const label = `${v.type === 'Kelurahan' ? 'Kel.' : 'Desa'} ${v.name}`;
+                        return (
+                          <option key={label} value={label}>
+                            {label}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label htmlFor="adm-address" className="block text-xs font-semibold text-neutral-700">
+                      Alamat Lengkap *
+                    </label>
+                    <input
+                      id="adm-address"
+                      type="text"
+                      required
+                      maxLength={240}
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="Contoh: Jl. Negara Dipa, Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. HSU"
+                      className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Interactive OpenStreetMap Coordinate Picker */}
+                <div className="rounded-xl border border-neutral-200 bg-white p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-neutral-800">
+                      Titik Koordinat Peta (Klik di peta atau isi manual)
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleUseMyGps}
+                      className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
+                    >
+                      <LocateFixed className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                      Gunakan GPS Saya
+                    </button>
+                  </div>
+
+                  <div className="h-44 w-full overflow-hidden rounded-lg border border-neutral-200">
+                    <LeafletMapView
+                      compact
+                      center={parsedCoord}
+                      zoom={14}
+                      pickerMarker={parsedCoord}
+                      pickerColor={category === 'olahraga' ? '#2563EB' : '#059669'}
+                      onMapClick={(pt) => {
+                        setLatStr(pt.lat.toFixed(6));
+                        setLngStr(pt.lng.toFixed(6));
+                      }}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label htmlFor="adm-lat" className="block text-[11px] font-medium text-neutral-600">
+                        Latitude *
+                      </label>
+                      <input
+                        id="adm-lat"
+                        type="number"
+                        step="any"
+                        required
+                        value={latStr}
+                        onChange={(e) => setLatStr(e.target.value)}
+                        className="mt-1 min-h-[36px] w-full rounded-lg border border-neutral-300 bg-neutral-50 px-2.5 py-1 font-mono text-xs text-neutral-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                      />
                     </div>
-                  ) : (
-                    <div className="max-h-[620px] space-y-2.5 overflow-y-auto pr-1">
-                      {filteredCustomPlaces.map((place) => (
-                        <div
-                          key={place.id}
-                          className="rounded-xl border border-neutral-200 bg-white p-3.5 space-y-2"
+                    <div>
+                      <label htmlFor="adm-lng" className="block text-[11px] font-medium text-neutral-600">
+                        Longitude *
+                      </label>
+                      <input
+                        id="adm-lng"
+                        type="number"
+                        step="any"
+                        required
+                        value={lngStr}
+                        onChange={(e) => setLngStr(e.target.value)}
+                        className="mt-1 min-h-[36px] w-full rounded-lg border border-neutral-300 bg-neutral-50 px-2.5 py-1 font-mono text-xs text-neutral-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Additional Profile Details */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label htmlFor="adm-hours" className="block text-xs font-semibold text-neutral-700">
+                      Jam Operasional (Opsional)
+                    </label>
+                    <input
+                      id="adm-hours"
+                      type="text"
+                      maxLength={300}
+                      value={openingHours}
+                      onChange={(e) => setOpeningHours(e.target.value)}
+                      placeholder="Senin–Minggu, 07.00–18.00 WITA"
+                      className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="adm-phone" className="block text-xs font-semibold text-neutral-700">
+                      Telepon Pengelola (Opsional)
+                    </label>
+                    <input
+                      id="adm-phone"
+                      type="text"
+                      maxLength={30}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="0812-xxxx-xxxx"
+                      className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="adm-web" className="block text-xs font-semibold text-neutral-700">
+                      Situs / Tautan Resmi (Opsional)
+                    </label>
+                    <input
+                      id="adm-web"
+                      type="url"
+                      maxLength={400}
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      placeholder="https://..."
+                      className="mt-1 min-h-[40px] w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Facilities Selection */}
+                <div className="space-y-2">
+                  <span className="block text-xs font-semibold text-neutral-700">
+                    Fasilitas &amp; Akses (Maks. 8)
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {FACILITY_PRESETS[category].map((fac) => {
+                      const selected = facilities.includes(fac);
+                      return (
+                        <button
+                          key={fac}
+                          type="button"
+                          onClick={() => toggleFacility(fac)}
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                            selected
+                              ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
+                              : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+                          }`}
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className="text-[11px] font-semibold text-emerald-800">
-                                {place.category === 'wisata' ? 'Wisata' : 'Sarana Olahraga'} ·{' '}
-                                {place.subCategory}
-                              </p>
-                              <h4 className="font-display text-sm font-bold text-neutral-950 truncate">
-                                {place.name}
-                              </h4>
-                              <p className="mt-0.5 text-xs text-neutral-500 truncate">
-                                Kec. {place.kecamatanName ?? 'HSU'}
-                                {place.villageLabel ? ` · ${place.villageLabel}` : ''}
-                              </p>
-                            </div>
-                          </div>
+                          {selected && <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />}
+                          {fac}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      maxLength={60}
+                      value={customFacility}
+                      onChange={(e) => setCustomFacility(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddCustomFacility();
+                        }
+                      }}
+                      placeholder="Tambah fasilitas lainnya..."
+                      className="min-h-[36px] flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-1 text-xs text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddCustomFacility}
+                      className="rounded-lg border border-neutral-300 bg-white px-3 py-1 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
+                    >
+                      Tambah
+                    </button>
+                  </div>
+                </div>
 
-                          <p className="text-xs text-neutral-600 line-clamp-2">{place.address}</p>
+                {/* Photo Upload or URL */}
+                <div className="space-y-2">
+                  <label htmlFor="adm-photo-url" className="block text-xs font-semibold text-neutral-700">
+                    Foto Lokasi (Unggah atau Tautan HTTPS)
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="adm-photo-url"
+                      type="text"
+                      maxLength={800}
+                      value={photoUrl}
+                      onChange={(e) => setPhotoUrl(e.target.value)}
+                      placeholder="https://... atau unggah berkas foto"
+                      className="min-h-[40px] flex-1 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                    />
+                    <label className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-100 whitespace-nowrap shrink-0">
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      {uploadingPhoto ? 'Mengunggah...' : 'Unggah Foto'}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleUploadPhoto}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                </div>
 
-                          <div className="flex flex-wrap items-center gap-1.5 border-t border-neutral-100 pt-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                onSelectOnMap(place);
-                                onClose();
-                              }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
-                            >
-                              <MapPin className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-                              Lihat di Peta
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => startEditPlace(place)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
-                            >
-                              <Pencil className="h-3 w-3" aria-hidden="true" />
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void handleDelete(place)}
-                              disabled={deletingId === place.id}
-                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
-                            >
-                              <Trash2 className="h-3 w-3" aria-hidden="true" />
-                              {deletingId === place.id ? 'Menghapus...' : 'Hapus'}
-                            </button>
+                {/* Description */}
+                <div>
+                  <label htmlFor="adm-summary" className="block text-xs font-semibold text-neutral-700">
+                    Deskripsi Profil Lokasi (Opsional)
+                  </label>
+                  <textarea
+                    id="adm-summary"
+                    rows={3}
+                    maxLength={800}
+                    value={summary}
+                    onChange={(e) => setSummary(e.target.value)}
+                    placeholder="Jelaskan daya tarik wisata, kondisi lapangan, atau informasi penting bagi pengunjung..."
+                    className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none"
+                  />
+                </div>
+
+                {formError && (
+                  <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                    {formError}
+                  </p>
+                )}
+                {formSuccess && (
+                  <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                    {formSuccess}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting || uploadingPhoto}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-neutral-950 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  {submitting
+                    ? 'Menyimpan...'
+                    : editingId
+                      ? 'Simpan Perubahan Lokasi'
+                      : category === 'wisata'
+                        ? 'Simpan ke Daftar Wisata'
+                        : 'Simpan ke Daftar Sarana Olahraga'}
+                </button>
+              </form>
+
+              {/* Right Column: Existing Directory */}
+              <div className="lg:col-span-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display text-sm sm:text-base font-bold text-neutral-950">
+                    Daftar Lokasi Terkelola ({filteredCustomPlaces.length})
+                  </h3>
+                  <div className="flex items-center gap-1 rounded-lg bg-neutral-100 p-1 text-xs">
+                    {[
+                      {id: 'all', label: 'Semua'},
+                      {id: 'wisata', label: 'Wisata'},
+                      {id: 'olahraga', label: 'Olahraga'},
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setListFilter(tab.id as 'all' | 'wisata' | 'olahraga')}
+                        className={`rounded-md px-2.5 py-1 font-medium cursor-pointer ${
+                          listFilter === tab.id
+                            ? 'bg-white text-neutral-950 shadow-xs'
+                            : 'text-neutral-600 hover:text-neutral-900'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {filteredCustomPlaces.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-xs text-neutral-500 leading-relaxed">
+                    Belum ada lokasi pada kategori ini. Gunakan formulir di sebelah untuk menambah daftar wisata atau sarana olahraga baru.
+                  </div>
+                ) : (
+                  <div className="max-h-[620px] space-y-2.5 overflow-y-auto pr-1">
+                    {filteredCustomPlaces.map((place) => (
+                      <div
+                        key={place.id}
+                        className="rounded-xl border border-neutral-200 bg-white p-3.5 space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-semibold text-emerald-800">
+                              {place.category === 'wisata' ? 'Wisata' : 'Sarana Olahraga'} ·{' '}
+                              {place.subCategory}
+                            </p>
+                            <h4 className="font-display text-sm font-bold text-neutral-950 truncate">
+                              {place.name}
+                            </h4>
+                            <p className="mt-0.5 text-xs text-neutral-500 truncate">
+                              Kec. {place.kecamatanName ?? 'HSU'}
+                              {place.villageLabel ? ` · ${place.villageLabel}` : ''}
+                            </p>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+
+                        <p className="text-xs text-neutral-600 line-clamp-2">{place.address}</p>
+
+                        <div className="flex flex-wrap items-center gap-1.5 border-t border-neutral-100 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectOnMap(place);
+                              onClose();
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
+                          >
+                            <MapPin className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                            Lihat di Peta
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => startEditPlace(place)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-100 cursor-pointer"
+                          >
+                            <Pencil className="h-3 w-3" aria-hidden="true" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDelete(place)}
+                            disabled={deletingId === place.id}
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
+                          >
+                            <Trash2 className="h-3 w-3" aria-hidden="true" />
+                            {deletingId === place.id ? 'Menghapus...' : 'Hapus'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              )}
             </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>

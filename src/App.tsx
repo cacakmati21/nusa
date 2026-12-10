@@ -1,14 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {Compass, Dumbbell, Lock, Newspaper, ShieldCheck} from 'lucide-react';
+import {Compass, Dumbbell, Newspaper, SlidersHorizontal} from 'lucide-react';
 import type {AppTab, CachedPlace, PeriodicEvent} from './types';
-import {
-  type AdminStatus,
-  claimAdminPasscode,
-  fetchAdminStatus,
-  loginAdminPasscode,
-  logoutAdmin,
-  subscribeAdminSession,
-} from './lib/adminAuth';
 import {fetchCustomPlaces} from './lib/customPlacesService';
 import {NewsDashboard} from './components/NewsDashboard';
 import {ExploreMapWorkspace} from './components/ExploreMapWorkspace';
@@ -21,45 +13,11 @@ export default function App() {
   const [events, setEvents] = useState<PeriodicEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState<boolean>(true);
 
-  // Free Server Passcode Admin Auth & Directory state
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
-  const [adminLabel, setAdminLabel] = useState<string>('');
-  const [adminStatus, setAdminStatus] = useState<AdminStatus | null>(null);
-  const [authLoading, setAuthLoading] = useState<boolean>(true);
-  const [signingIn, setSigningIn] = useState<boolean>(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [adminModalOpen, setAdminModalOpen] = useState<boolean>(false);
+  const [manageModalOpen, setManageModalOpen] = useState<boolean>(false);
   const [customPlaces, setCustomPlaces] = useState<CachedPlace[]>([]);
   const [focusedAdminPlace, setFocusedAdminPlace] = useState<CachedPlace | null>(null);
   const [placeToEdit, setPlaceToEdit] = useState<CachedPlace | null>(null);
   const [eventToEdit, setEventToEdit] = useState<PeriodicEvent | null>(null);
-
-  useEffect(() => {
-    const unsub = subscribeAdminSession((session) => {
-      setIsAdmin(session.authenticated);
-      setAdminLabel(session.adminLabel);
-    });
-    return () => unsub();
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    const loadStatus = async () => {
-      setAuthLoading(true);
-      try {
-        const status = await fetchAdminStatus();
-        if (active) setAdminStatus(status);
-      } catch {
-        if (active) setAdminStatus({configured: false, envManaged: false});
-      } finally {
-        if (active) setAuthLoading(false);
-      }
-    };
-    void loadStatus();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const loadCustomPlaces = useCallback(async () => {
     try {
@@ -74,54 +32,16 @@ export default function App() {
     void loadCustomPlaces();
   }, [loadCustomPlaces]);
 
-  const handleClaimAdmin = useCallback(async (passcode: string, label?: string) => {
-    setAuthError(null);
-    setSigningIn(true);
-    try {
-      await claimAdminPasscode(passcode, label);
-      setAdminStatus({configured: true, envManaged: false});
-    } catch (err) {
-      setAuthError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Gagal membuat kata sandi admin.'
-      );
-    } finally {
-      setSigningIn(false);
-    }
-  }, []);
-
-  const handleLoginAdmin = useCallback(async (passcode: string) => {
-    setAuthError(null);
-    setSigningIn(true);
-    try {
-      await loginAdminPasscode(passcode);
-    } catch (err) {
-      setAuthError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Kata sandi admin tidak sesuai.'
-      );
-    } finally {
-      setSigningIn(false);
-    }
-  }, []);
-
-  const handleAdminSignOut = useCallback(() => {
-    setAuthError(null);
-    logoutAdmin();
-  }, []);
-
   const handleOpenEditPlace = useCallback((place: CachedPlace) => {
     setEventToEdit(null);
     setPlaceToEdit(place);
-    setAdminModalOpen(true);
+    setManageModalOpen(true);
   }, []);
 
   const handleOpenEditEvent = useCallback((ev: PeriodicEvent) => {
     setPlaceToEdit(null);
     setEventToEdit(ev);
-    setAdminModalOpen(true);
+    setManageModalOpen(true);
   }, []);
 
   const handleEventCreated = useCallback((newEvent: PeriodicEvent) => {
@@ -201,26 +121,18 @@ export default function App() {
               })}
             </nav>
 
-            {/* Admin Access Trigger */}
+            {/* Direct Data Management Trigger */}
             <div className="flex items-center gap-2 shrink-0">
               <span className="hidden sm:inline md:hidden text-xs font-medium text-neutral-500 truncate">
                 Kab. Hulu Sungai Utara
               </span>
               <button
                 type="button"
-                onClick={() => setAdminModalOpen(true)}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  isAdmin
-                    ? 'border-emerald-700 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-                    : 'border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100'
-                }`}
+                onClick={() => setManageModalOpen(true)}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-100 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {isAdmin ? (
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                ) : (
-                  <Lock className="h-3.5 w-3.5 text-neutral-500" aria-hidden="true" />
-                )}
-                <span>{isAdmin ? 'Panel Admin' : 'Admin'}</span>
+                <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                <span>Kelola Data</span>
               </button>
             </div>
           </div>
@@ -233,7 +145,6 @@ export default function App() {
               events={events}
               loadingEvents={loadingEvents}
               onNavigate={setActiveTab}
-              isAdmin={isAdmin}
               onEditEvent={handleOpenEditEvent}
             />
           )}
@@ -242,8 +153,7 @@ export default function App() {
             <ExploreMapWorkspace
               mode={activeTab}
               customPlaces={customPlaces}
-              isAdmin={isAdmin}
-              onOpenAdmin={() => setAdminModalOpen(true)}
+              onOpenAdmin={() => setManageModalOpen(true)}
               onEditPlace={handleOpenEditPlace}
               focusedPlace={focusedAdminPlace}
               onFocusedPlaceHandled={() => setFocusedAdminPlace(null)}
@@ -251,25 +161,16 @@ export default function App() {
           )}
         </main>
 
-        {/* Admin Places, News & Reviews Management Modal */}
+        {/* Data Management Modal (Places, News & Reviews) */}
         <AdminPlacesModal
-          isOpen={adminModalOpen}
+          isOpen={manageModalOpen}
           initialCategory={activeTab === 'olahraga' ? 'olahraga' : 'wisata'}
           initialSection={activeTab === 'dashboard' ? 'news' : 'places'}
           initialPlaceToEdit={placeToEdit}
           onClearInitialPlaceToEdit={() => setPlaceToEdit(null)}
           initialEventToEdit={eventToEdit}
           onClearInitialEventToEdit={() => setEventToEdit(null)}
-          onClose={() => setAdminModalOpen(false)}
-          isAdmin={isAdmin}
-          adminLabel={adminLabel}
-          adminStatus={adminStatus}
-          authLoading={authLoading}
-          signingIn={signingIn}
-          authError={authError}
-          onClaimAdmin={handleClaimAdmin}
-          onLoginAdmin={handleLoginAdmin}
-          onSignOut={handleAdminSignOut}
+          onClose={() => setManageModalOpen(false)}
           customPlaces={customPlaces}
           onPlacesChanged={loadCustomPlaces}
           onSelectOnMap={(place) => {

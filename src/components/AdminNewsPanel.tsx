@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import type {EventDisplayMode, PeriodicEvent} from '../types';
 import {formatIndonesianDate} from '../lib/geo';
-import {getAdminAuthHeaders} from '../lib/adminAuth';
 
 function safeExternalUrl(raw?: string): string | null {
   if (!raw) return null;
@@ -127,12 +126,10 @@ export const AdminNewsPanel: React.FC<AdminNewsPanelProps> = ({
     setImportNotice(null);
     setImportingIg(true);
     try {
-      const authHeaders = await getAdminAuthHeaders();
       const res = await fetch('/api/events/import-instagram', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...authHeaders,
         },
         body: JSON.stringify({url: formSourceUrl.trim() || 'https://www.instagram.com/pariwisatahsu/'}),
       });
@@ -276,12 +273,10 @@ export const AdminNewsPanel: React.FC<AdminNewsPanelProps> = ({
       if (typeof reader.result !== 'string') return;
       setUploadingImage(true);
       try {
-        const authHeaders = await getAdminAuthHeaders();
         const res = await fetch('/api/events/upload-media', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            ...authHeaders,
           },
           body: JSON.stringify({dataUrl: reader.result}),
         });
@@ -320,7 +315,6 @@ export const AdminNewsPanel: React.FC<AdminNewsPanelProps> = ({
 
     setSubmitting(true);
     try {
-      const authHeaders = await getAdminAuthHeaders();
       const safeSource = safeExternalUrl(formSourceUrl);
       const highlights = formHighlightsText
         .split(/\n+/)
@@ -352,7 +346,6 @@ export const AdminNewsPanel: React.FC<AdminNewsPanelProps> = ({
         method: isEditing ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...authHeaders,
         },
         body: JSON.stringify(payload),
       });
@@ -388,10 +381,8 @@ export const AdminNewsPanel: React.FC<AdminNewsPanelProps> = ({
     setFormError(null);
     setFormSuccess(null);
     try {
-      const authHeaders = await getAdminAuthHeaders();
       const res = await fetch(`/api/events/${encodeURIComponent(ev.id)}`, {
         method: 'DELETE',
-        headers: authHeaders,
       });
       if (!res.ok) {
         const errBody = (await res.json().catch(() => ({}))) as {error?: string};

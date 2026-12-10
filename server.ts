@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 import express from 'express';
-import type {NextFunction, Request, Response} from 'express';
+import type {Request, Response} from 'express';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -16,9 +16,6 @@ const MEDIA_DIR = path.join(DATA_DIR, 'media');
 const REVIEWS_FILE = path.join(DATA_DIR, 'reviews.json');
 const EVENTS_FILE = path.join(DATA_DIR, 'events.json');
 const PLACES_FILE = path.join(DATA_DIR, 'places.json');
-const ADMIN_AUTH_FILE = path.join(DATA_DIR, 'admin-auth.json');
-const ADMIN_SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 
 interface CommunityReview {
   id: string;
@@ -862,148 +859,6 @@ function validateSafeLocalEventImage(raw: unknown): string | undefined {
   return undefined;
 }
 
-interface StoredAdminAuth {
-  salt: string;
-  hash: string;
-  adminLabel: string;
-  createdAt: string;
-}
-
-function getEnvAdminPasscode(): string {
-  return (process.env.ADMIN_PASSCODE ?? '').trim();
-}
-
-function readStoredAdminAuth(): StoredAdminAuth | null {
-  try {
-    if (!fs.existsSync(ADMIN_AUTH_FILE)) return null;
-    const raw = fs.readFileSync(ADMIN_AUTH_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as Partial<StoredAdminAuth>;
-    if (!parsed.salt || !parsed.hash) return null;
-    return {
-      salt: parsed.salt,
-      hash: parsed.hash,
-      adminLabel: parsed.adminLabel || 'Admin JelajahNusa',
-      createdAt: parsed.createdAt || new Date().toISOString(),
-    };
-  } catch {
-    return null;
-  }
-}
-
-function hashPasscodeScrypt(passcode: string, salt: string): string {
-  return crypto.scryptSync(passcode, salt, 64).toString('hex');
-}
-
-function verifyPasscodeScrypt(passcode: string, salt: string, expectedHashHex: string): boolean {
-  try {
-    const actual = crypto.scryptSync(passcode, salt, 64);
-    const expected = Buffer.from(expectedHashHex, 'hex');
-    if (actual.length !== expected.length) return false;
-    return crypto.timingSafeEqual(actual, expected);
-  } catch {
-    return false;
-  }
-}
-
-function verifyPasscodeExact(candidate: string, expected: string): boolean {
-  const a = crypto.createHash('sha256').update(candidate).digest();
-  const b = crypto.createHash('sha256').update(expected).digest();
-  return crypto.timingSafeEqual(a, b);
-}
-
-function signAdminToken(adminLabel: string): string {
-  const nowSec = Math.floor(Date.now() / 1000);
-  const payload = Buffer.from(
-    JSON.stringify({
-      sub: 'admin',
-      label: adminLabel,
-      iat: nowSec,
-      exp: nowSec + 60 * 60 * 12,
-    }),
-    'utf8'
-  ).toString('base64url');
-  const sig = crypto
-    .createHmac('sha256', ADMIN_SESSION_SECRET)
-    .update(payload)
-    .digest('base64url');
-  return `${payload}.${sig}`;
-}
-
-function verifyVerifiedAdminFromRequest(
-  req: Request
-): {ok: true; adminLabel: string} | {ok: false; status: number; error: string} {
-  const authHeader = req.headers.authorization;
-  const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  if (!token) {
-    return {ok: false, status: 401, error: 'Autentikasi admin diperlukan. Silakan masuk terlebih dahulu.'};
-  }
-
-  const parts = token.split('.');
-  if (parts.length !== 2) {
-    return {ok: false, status: 401, error: 'Token autentikasi tidak valid.'};
-  }
-
-  try {
-    const [payloadB64, sigB64] = parts;
-    const expectedSig = crypto
-      .createHmac('sha256', ADMIN_SESSION_SECRET)
-      .update(payloadB64)
-      .digest();
-    const providedSig = Buffer.from(sigB64, 'base64url');
-    if (expectedSig.length !== providedSig.length || !crypto.timingSafeEqual(expectedSig, providedSig)) {
-      return {ok: false, status: 401, error: 'Verifikasi sesi admin gagal.'};
-    }
-
-    const claims = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
-      sub?: string;
-      label?: string;
-      exp?: number;
-      iat?: number;
-    };
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (
-      claims.sub !== 'admin' ||
-      typeof claims.exp !== 'number' ||
-      claims.exp <= nowSec ||
-      typeof claims.iat !== 'number' ||
-      claims.iat > nowSec + 120
-    ) {
-      return {ok: false, status: 401, error: 'Sesi admin telah kedaluwarsa. Silakan masuk kembali.'};
-    }
-
-    return {ok: true, adminLabel: claims.label || 'Admin JelajahNusa'};
-  } catch {
-    return {ok: false, status: 401, error: 'Gagal memverifikasi sesi admin.'};
-  }
-}
-
-function requireVerifiedAdmin(req: Request, res: Response, next: NextFunction): void {
-  const result = verifyVerifiedAdminFromRequest(req);
-  if (!result.ok) {
-    res.status(result.status).json({error: result.error});
-    return;
-  }
-  next();
-}
-
-const loginAttempts = new Map<string, {count: number; resetAt: number}>();
-
-function isLoginRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = loginAttempts.get(ip);
-  if (!entry || entry.resetAt <= now) return false;
-  return entry.count >= 10;
-}
-
-function recordLoginFailure(ip: string): void {
-  const now = Date.now();
-  const entry = loginAttempts.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    loginAttempts.set(ip, {count: 1, resetAt: now + 5 * 60 * 1000});
-  } else {
-    entry.count += 1;
-  }
-}
 
 function sanitizeSafePlaceUrl(raw: unknown, maxLen = 400): string {
   if (typeof raw !== 'string') return '';
@@ -1203,121 +1058,6 @@ async function startServer(): Promise<void> {
     res.json({ok: true, timestamp: new Date().toISOString()});
   });
 
-  app.get('/api/admin/status', (_req: Request, res: Response) => {
-    res.setHeader('Cache-Control', 'no-store');
-    const envPass = getEnvAdminPasscode();
-    const stored = readStoredAdminAuth();
-    res.json({
-      configured: Boolean(envPass || stored),
-      envManaged: Boolean(envPass),
-    });
-  });
-
-  app.post('/api/admin/claim', (req: Request, res: Response) => {
-    if (getEnvAdminPasscode() || fs.existsSync(ADMIN_AUTH_FILE)) {
-      res.status(409).json({
-        error: 'Kata sandi admin sudah dikonfigurasi. Silakan masuk menggunakan kata sandi yang terdaftar.',
-      });
-      return;
-    }
-
-    const body = req.body as {passcode?: unknown; adminLabel?: unknown};
-    const passcode = typeof body?.passcode === 'string' ? body.passcode.trim() : '';
-    const adminLabel =
-      typeof body?.adminLabel === 'string' && body.adminLabel.trim()
-        ? body.adminLabel.trim().slice(0, 80)
-        : 'Admin JelajahNusa';
-
-    if (passcode.length < 6 || passcode.length > 128) {
-      res.status(400).json({error: 'Kata sandi admin minimal 6 karakter.'});
-      return;
-    }
-
-    const salt = crypto.randomBytes(16).toString('hex');
-    const hash = hashPasscodeScrypt(passcode, salt);
-    const payload: StoredAdminAuth = {
-      salt,
-      hash,
-      adminLabel,
-      createdAt: new Date().toISOString(),
-    };
-
-    try {
-      fs.writeFileSync(ADMIN_AUTH_FILE, JSON.stringify(payload, null, 2), {
-        encoding: 'utf8',
-        flag: 'wx',
-        mode: 0o600,
-      });
-    } catch (err) {
-      const code = (err as NodeJS.ErrnoException)?.code;
-      if (code === 'EEXIST') {
-        res.status(409).json({error: 'Kata sandi admin sudah diklaim sebelumnya.'});
-        return;
-      }
-      res.status(500).json({error: 'Gagal menyimpan konfigurasi admin.'});
-      return;
-    }
-
-    const token = signAdminToken(adminLabel);
-    res.status(201).json({token, adminLabel});
-  });
-
-  app.post('/api/admin/login', (req: Request, res: Response) => {
-    const ip = req.ip || 'unknown';
-    if (isLoginRateLimited(ip)) {
-      res.status(429).json({
-        error: 'Terlalu banyak percobaan masuk gagal. Silakan tunggu beberapa menit sebelum mencoba lagi.',
-      });
-      return;
-    }
-
-    const body = req.body as {passcode?: unknown};
-    const passcode = typeof body?.passcode === 'string' ? body.passcode.trim() : '';
-    if (!passcode) {
-      res.status(400).json({error: 'Masukkan kata sandi admin.'});
-      return;
-    }
-
-    const envPass = getEnvAdminPasscode();
-    if (envPass) {
-      if (!verifyPasscodeExact(passcode, envPass)) {
-        recordLoginFailure(ip);
-        res.status(401).json({error: 'Kata sandi admin salah.'});
-        return;
-      }
-      loginAttempts.delete(ip);
-      const adminLabel = 'Admin Utama';
-      res.json({token: signAdminToken(adminLabel), adminLabel});
-      return;
-    }
-
-    const stored = readStoredAdminAuth();
-    if (!stored) {
-      res.status(409).json({
-        error: 'Kata sandi admin belum dibuat. Silakan buat kata sandi admin pertama.',
-      });
-      return;
-    }
-
-    if (!verifyPasscodeScrypt(passcode, stored.salt, stored.hash)) {
-      recordLoginFailure(ip);
-      res.status(401).json({error: 'Kata sandi admin salah.'});
-      return;
-    }
-
-    loginAttempts.delete(ip);
-    res.json({token: signAdminToken(stored.adminLabel), adminLabel: stored.adminLabel});
-  });
-
-  app.get('/api/admin/me', (req: Request, res: Response) => {
-    const check = verifyVerifiedAdminFromRequest(req);
-    if (!check.ok) {
-      res.status(check.status).json({error: check.error});
-      return;
-    }
-    res.json({authenticated: true, adminLabel: check.adminLabel});
-  });
-
   app.get('/api/places', (req: Request, res: Response) => {
     const category =
       req.query.category === 'wisata' || req.query.category === 'olahraga'
@@ -1329,7 +1069,7 @@ async function startServer(): Promise<void> {
     res.json({places: filtered});
   });
 
-  app.post('/api/places', requireVerifiedAdmin, (req: Request, res: Response) => {
+  app.post('/api/places', (req: Request, res: Response) => {
     const id = `adm-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const parsed = buildPlaceRecordFromInput(id, (req.body ?? {}) as Record<string, unknown>);
     if (!parsed.ok) {
@@ -1342,7 +1082,7 @@ async function startServer(): Promise<void> {
     res.status(201).json({place: parsed.place});
   });
 
-  app.put('/api/places/:id', requireVerifiedAdmin, (req: Request, res: Response) => {
+  app.put('/api/places/:id', (req: Request, res: Response) => {
     const rawId = typeof req.params.id === 'string' ? req.params.id : '';
     const safeId = sanitizePlaceIdParam(rawId);
     const parsed = buildPlaceRecordFromInput(safeId, (req.body ?? {}) as Record<string, unknown>);
@@ -1361,7 +1101,7 @@ async function startServer(): Promise<void> {
     res.json({place: parsed.place});
   });
 
-  app.delete('/api/places/:id', requireVerifiedAdmin, (req: Request, res: Response) => {
+  app.delete('/api/places/:id', (req: Request, res: Response) => {
     const rawId = typeof req.params.id === 'string' ? req.params.id : '';
     const safeId = sanitizePlaceIdParam(rawId);
     const existing = readJson<StoredPlaceRecord[]>(PLACES_FILE, INITIAL_PLACES);
@@ -1640,7 +1380,7 @@ async function startServer(): Promise<void> {
     res.sendFile(resolved);
   });
 
-  app.post('/api/events/upload-media', requireVerifiedAdmin, (req: Request, res: Response) => {
+  app.post('/api/events/upload-media', (req: Request, res: Response) => {
     const body = req.body as {dataUrl?: unknown};
     const dataUrl = typeof body?.dataUrl === 'string' ? body.dataUrl.trim() : '';
     const match = dataUrl.match(/^data:image\/(?:jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
@@ -1708,7 +1448,7 @@ async function startServer(): Promise<void> {
     res.status(201).json({review: newReview});
   });
 
-  app.put('/api/reviews/:id', requireVerifiedAdmin, (req: Request, res: Response) => {
+  app.put('/api/reviews/:id', (req: Request, res: Response) => {
     const id = typeof req.params.id === 'string' ? req.params.id.trim() : '';
     const existing = readJson<CommunityReview[]>(REVIEWS_FILE, []);
     const idx = existing.findIndex((r) => r.id === id);
@@ -1742,7 +1482,7 @@ async function startServer(): Promise<void> {
     res.json({review: updated});
   });
 
-  app.delete('/api/reviews/:id', requireVerifiedAdmin, (req: Request, res: Response) => {
+  app.delete('/api/reviews/:id', (req: Request, res: Response) => {
     const id = typeof req.params.id === 'string' ? req.params.id.trim() : '';
     const existing = readJson<CommunityReview[]>(REVIEWS_FILE, []);
     const next = existing.filter((r) => r.id !== id);
@@ -1760,7 +1500,7 @@ async function startServer(): Promise<void> {
     res.json({events});
   });
 
-  app.post('/api/events', requireVerifiedAdmin, (req: Request, res: Response) => {
+  app.post('/api/events', (req: Request, res: Response) => {
     const body = req.body as Partial<PeriodicEvent>;
     const title = typeof body.title === 'string' ? body.title.trim() : '';
     const summaryRaw = typeof body.summary === 'string' ? body.summary.trim() : '';
@@ -1836,7 +1576,7 @@ async function startServer(): Promise<void> {
     res.status(201).json({event: newEvent});
   });
 
-  app.put('/api/events/:id', requireVerifiedAdmin, (req: Request, res: Response) => {
+  app.put('/api/events/:id', (req: Request, res: Response) => {
     const id = typeof req.params.id === 'string' ? req.params.id.trim() : '';
     const events = readJson<PeriodicEvent[]>(EVENTS_FILE, INITIAL_EVENTS);
     const idx = events.findIndex((ev) => ev.id === id);
@@ -1920,7 +1660,7 @@ async function startServer(): Promise<void> {
     res.json({event: updatedEvent});
   });
 
-  app.delete('/api/events/:id', requireVerifiedAdmin, (req: Request, res: Response) => {
+  app.delete('/api/events/:id', (req: Request, res: Response) => {
     const id = typeof req.params.id === 'string' ? req.params.id.trim() : '';
     const events = readJson<PeriodicEvent[]>(EVENTS_FILE, INITIAL_EVENTS);
     const next = events.filter((ev) => ev.id !== id);
@@ -1932,7 +1672,7 @@ async function startServer(): Promise<void> {
     res.json({deleted: true, id});
   });
 
-  app.post('/api/events/import-instagram', requireVerifiedAdmin, async (req: Request, res: Response) => {
+  app.post('/api/events/import-instagram', async (req: Request, res: Response) => {
     const body = req.body as {url?: unknown};
     const check = validateInstagramImportUrl(body?.url ?? 'https://www.instagram.com/pariwisatahsu/');
     if (!check.ok) {

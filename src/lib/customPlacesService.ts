@@ -1,5 +1,4 @@
 import type {CachedPlace, CustomPlaceInput} from '../types';
-import {getAdminAuthHeaders} from './adminAuth';
 
 export function sanitizeCustomPlaceId(rawId: string): string {
   const cleaned = rawId.trim().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
@@ -17,12 +16,10 @@ export async function fetchCustomPlaces(category?: 'wisata' | 'olahraga'): Promi
 }
 
 export async function createCustomPlace(input: CustomPlaceInput): Promise<CachedPlace> {
-  const authHeaders = await getAdminAuthHeaders();
   const res = await fetch('/api/places', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...authHeaders,
     },
     body: JSON.stringify(input),
   });
@@ -38,12 +35,10 @@ export async function upsertCustomPlace(
   input: CustomPlaceInput
 ): Promise<CachedPlace> {
   const safeId = sanitizeCustomPlaceId(rawPlaceId);
-  const authHeaders = await getAdminAuthHeaders();
   const res = await fetch(`/api/places/${encodeURIComponent(safeId)}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
-      ...authHeaders,
     },
     body: JSON.stringify(input),
   });
@@ -56,10 +51,8 @@ export async function upsertCustomPlace(
 
 export async function deleteCustomPlace(placeId: string): Promise<void> {
   const safeId = sanitizeCustomPlaceId(placeId);
-  const authHeaders = await getAdminAuthHeaders();
   const res = await fetch(`/api/places/${encodeURIComponent(safeId)}`, {
     method: 'DELETE',
-    headers: authHeaders,
   });
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as {error?: string};

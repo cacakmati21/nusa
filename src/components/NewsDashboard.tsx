@@ -35,7 +35,6 @@ interface NewsDashboardProps {
   events: PeriodicEvent[];
   loadingEvents: boolean;
   onNavigate: (tab: AppTab) => void;
-  isAdmin?: boolean;
   onEditEvent?: (event: PeriodicEvent) => void;
 }
 
@@ -43,7 +42,6 @@ export const NewsDashboard: React.FC<NewsDashboardProps> = ({
   events,
   loadingEvents,
   onNavigate,
-  isAdmin = false,
   onEditEvent,
 }) => {
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -492,7 +490,7 @@ export const NewsDashboard: React.FC<NewsDashboardProps> = ({
                 </button>
 
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  {isAdmin && onEditEvent && (
+                  {onEditEvent && (
                     <button
                       type="button"
                       onClick={() => {

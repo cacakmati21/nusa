@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import type {CommunityReview} from '../types';
 import {formatIndonesianDate} from '../lib/geo';
-import {getAdminAuthHeaders} from '../lib/adminAuth';
 
 export const AdminReviewsPanel: React.FC = () => {
   const [reviews, setReviews] = useState<CommunityReview[]>([]);
@@ -91,12 +90,10 @@ export const AdminReviewsPanel: React.FC = () => {
 
     setSaving(true);
     try {
-      const authHeaders = await getAdminAuthHeaders();
       const res = await fetch(`/api/reviews/${encodeURIComponent(editingReview.id)}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          ...authHeaders,
         },
         body: JSON.stringify({
           authorName: authorName.trim(),
@@ -132,10 +129,8 @@ export const AdminReviewsPanel: React.FC = () => {
     setFeedbackError(null);
     setFeedbackSuccess(null);
     try {
-      const authHeaders = await getAdminAuthHeaders();
       const res = await fetch(`/api/reviews/${encodeURIComponent(rev.id)}`, {
         method: 'DELETE',
-        headers: authHeaders,
       });
       if (!res.ok) {
         const errBody = (await res.json().catch(() => ({}))) as {error?: string};

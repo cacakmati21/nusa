@@ -1,0 +1,418 @@
+[
+  {
+    "id": "hsu-candi-agung",
+    "name": "Wisata Budaya Candi Agung Amuntai",
+    "address": "Jl. Negara Dipa, Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4265,
+      "lng": 115.2528
+    },
+    "category": "wisata",
+    "subCategory": "Budaya & Sejarah",
+    "primaryTypeDisplayName": "Budaya & Sejarah · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Situs peninggalan sejarah Kerajaan Negara Dipa dari abad ke-14 yang menjadi ikon wisata budaya Kabupaten Hulu Sungai Utara beserta museum benda purbakala.",
+    "openingHoursSummary": "Senin–Minggu, 08.00–17.00 WITA",
+    "weekdayDescriptions": [
+      "Senin–Minggu: 08.00–17.00 WITA"
+    ],
+    "photoUrl": "/src/assets/images/event_festival_budaya_1796264324463.jpg",
+    "photoUrls": [
+      "/src/assets/images/event_festival_budaya_1796264324463.jpg"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Toilet umum",
+      "Mushola",
+      "Gazebo & tempat duduk"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-tengah",
+    "kecamatanName": "Amuntai Tengah",
+    "villageLabel": "Kel. Sungai Malang"
+  },
+  {
+    "id": "hsu-siring-amuntai",
+    "name": "Siring Kota Amuntai & Tugu Itik Alabio",
+    "address": "Jl. Basuki Rahmat, Kel. Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4176,
+      "lng": 115.2491
+    },
+    "category": "wisata",
+    "subCategory": "Alam & Taman",
+    "primaryTypeDisplayName": "Alam & Taman · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Ruang terbuka tepi Sungai Negara dengan pemandangan matahari terbenam, kuliner malam khas Banjar, serta ikon Tugu Itik Alabio di pusat Kota Amuntai.",
+    "openingHoursSummary": "Buka 24 Jam",
+    "weekdayDescriptions": [
+      "Setiap Hari: Buka 24 Jam"
+    ],
+    "photoUrl": "/src/assets/images/event_desa_wisata_1796264325324.jpg",
+    "photoUrls": [
+      "/src/assets/images/event_desa_wisata_1796264325324.jpg"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Kantin / UMKM lokal",
+      "Spot foto utama"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-tengah",
+    "kecamatanName": "Amuntai Tengah",
+    "villageLabel": "Kel. Murung Sari"
+  },
+  {
+    "id": "hsu-masjid-attaqwa",
+    "name": "Masjid Raya At-Taqwa Amuntai",
+    "address": "Jl. Norman Umar, Kel. Kebun Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4188,
+      "lng": 115.2499
+    },
+    "category": "wisata",
+    "subCategory": "Budaya & Sejarah",
+    "primaryTypeDisplayName": "Wisata Religi · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Masjid bersejarah kebanggaan masyarakat Kota Amuntai dengan arsitektur megah dan halaman teduh di pusat kegiatan keagamaan Kabupaten HSU.",
+    "openingHoursSummary": "Buka 24 Jam",
+    "weekdayDescriptions": [
+      "Setiap Hari: Buka 24 Jam"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Toilet umum",
+      "Akses ramah kursi roda"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-tengah",
+    "kecamatanName": "Amuntai Tengah",
+    "villageLabel": "Kel. Kebun Sari"
+  },
+  {
+    "id": "hsu-taman-putri-junjung-buih",
+    "name": "Taman Putri Junjung Buih",
+    "address": "Kel. Paliwara, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4204,
+      "lng": 115.2478
+    },
+    "category": "wisata",
+    "subCategory": "Rekreasi Keluarga",
+    "primaryTypeDisplayName": "Rekreasi Keluarga · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Taman rekreasi keluarga di jantung Kota Amuntai dengan area bermain anak, bangku taman, dan jalur jalan santai yang asri.",
+    "openingHoursSummary": "Senin–Minggu, 06.00–22.00 WITA",
+    "weekdayDescriptions": [
+      "Senin–Minggu: 06.00–22.00 WITA"
+    ],
+    "facilityHighlights": [
+      "Gazebo & tempat duduk",
+      "Kantin / UMKM lokal",
+      "Spot foto utama"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-tengah",
+    "kecamatanName": "Amuntai Tengah",
+    "villageLabel": "Kel. Paliwara"
+  },
+  {
+    "id": "hsu-kerbau-rawa-danau-panggang",
+    "name": "Wisata Kerbau Rawa Danau Panggang",
+    "address": "Desa Danau Panggang, Kec. Danau Panggang, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.5152,
+      "lng": 115.0558
+    },
+    "category": "wisata",
+    "subCategory": "Alam & Taman",
+    "primaryTypeDisplayName": "Ekowisata Rawa · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Ekowisata unik kawasan rawa pasang surut tempat ratusan kerbau rawa berenang menuju kandang terapung (kalang hadangan) setiap sore hari.",
+    "openingHoursSummary": "Senin–Minggu, 07.00–18.00 WITA",
+    "weekdayDescriptions": [
+      "Senin–Minggu: 07.00–18.00 WITA (Waktu terbaik 16.00 WITA)"
+    ],
+    "photoUrl": "/src/assets/images/event_desa_wisata_1796264325324.jpg",
+    "photoUrls": [
+      "/src/assets/images/event_desa_wisata_1796264325324.jpg"
+    ],
+    "facilityHighlights": [
+      "Dermaga / akses perahu",
+      "Spot foto utama",
+      "Kantin / UMKM lokal"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "danau-panggang",
+    "kecamatanName": "Danau Panggang",
+    "villageLabel": "Desa Danau Panggang"
+  },
+  {
+    "id": "hsu-ekowisata-paminggir",
+    "name": "Ekowisata Rawa & Kerbau Rawa Paminggir",
+    "address": "Desa Paminggir, Kec. Paminggir, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4414,
+      "lng": 115.0124
+    },
+    "category": "wisata",
+    "subCategory": "Alam & Taman",
+    "primaryTypeDisplayName": "Ekowisata Rawa · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Kawasan wisata alam perairan rawa di bagian barat HSU dengan wisata susur perahu kelotok, pengamatan burung air, dan kehidupan masyarakat di atas rawa.",
+    "openingHoursSummary": "Senin–Minggu, 06.30–17.30 WITA",
+    "weekdayDescriptions": [
+      "Senin–Minggu: 06.30–17.30 WITA"
+    ],
+    "facilityHighlights": [
+      "Dermaga / akses perahu",
+      "Spot foto utama"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "paminggir",
+    "kecamatanName": "Paminggir",
+    "villageLabel": "Desa Paminggir"
+  },
+  {
+    "id": "hsu-kuliner-sungai-pandan",
+    "name": "Wisata Kuliner & Kerajinan Tepian Sungai Alabio",
+    "address": "Desa Hambuku Pasar, Kec. Sungai Pandan, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4872,
+      "lng": 115.1978
+    },
+    "category": "wisata",
+    "subCategory": "Budaya & Sejarah",
+    "primaryTypeDisplayName": "Kuliner & Kerajinan · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Sentra kuliner khas itik panggang Alabio dan kerajinan anyaman tradisional masyarakat Sungai Pandan di tepian aliran Sungai Negara.",
+    "openingHoursSummary": "Senin–Minggu, 07.00–20.00 WITA",
+    "weekdayDescriptions": [
+      "Senin–Minggu: 07.00–20.00 WITA"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Kantin / UMKM lokal",
+      "Mushola"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "sungai-pandan",
+    "kecamatanName": "Sungai Pandan",
+    "villageLabel": "Desa Hambuku Pasar"
+  },
+  {
+    "id": "hsu-purun-babirik",
+    "name": "Sentra Kerajinan Anyaman Purun Babirik",
+    "address": "Desa Babirik Hilir, Kec. Babirik, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.5485,
+      "lng": 115.1415
+    },
+    "category": "wisata",
+    "subCategory": "Rekreasi Keluarga",
+    "primaryTypeDisplayName": "Desa Wisata Kreatif · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Desa sentra pengrajin anyaman purun dan eceng gondok khas Hulu Sungai Utara yang memproduksi tas, tikar, dan cenderamata ramah lingkungan.",
+    "openingHoursSummary": "Senin–Sabtu, 08.00–17.00 WITA",
+    "weekdayDescriptions": [
+      "Senin–Sabtu: 08.00–17.00 WITA"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Kantin / UMKM lokal"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "babirik",
+    "kecamatanName": "Babirik",
+    "villageLabel": "Desa Babirik Hilir"
+  },
+  {
+    "id": "hsu-stadion-karias",
+    "name": "Stadion Karias Amuntai",
+    "address": "Jl. Stadion Karias, Desa Sungai Karias, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4293,
+      "lng": 115.2621
+    },
+    "category": "olahraga",
+    "subCategory": "Lapangan & GOR",
+    "primaryTypeDisplayName": "Stadion & Lintasan · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Stadion utama Kabupaten Hulu Sungai Utara yang dilengkapi lapangan sepak bola, lintasan lari atletik, dan area senam pagi masyarakat.",
+    "openingHoursSummary": "Senin–Minggu, 05.30–18.30 WITA",
+    "weekdayDescriptions": [
+      "Senin–Minggu: 05.30–18.30 WITA"
+    ],
+    "photoUrl": "/src/assets/images/event_lari_pagi_1796264323485.jpg",
+    "photoUrls": [
+      "/src/assets/images/event_lari_pagi_1796264323485.jpg"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Lintasan lari / jogging",
+      "Tribun penonton",
+      "Toilet & ruang ganti"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-tengah",
+    "kecamatanName": "Amuntai Tengah",
+    "villageLabel": "Desa Sungai Karias"
+  },
+  {
+    "id": "hsu-lapangan-pahlawan",
+    "name": "Lapangan Pahlawan Amuntai",
+    "address": "Jl. Basuki Rahmat, Kel. Murung Sari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4182,
+      "lng": 115.2489
+    },
+    "category": "olahraga",
+    "subCategory": "Lintasan & Taman",
+    "primaryTypeDisplayName": "Ruang Olahraga Publik · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Lapangan serbaguna di pusat kota untuk jogging pagi dan sore, senam kebugaran bersama, serta arena olahraga basket dan voli warga.",
+    "openingHoursSummary": "Buka 24 Jam",
+    "weekdayDescriptions": [
+      "Setiap Hari: Buka 24 Jam"
+    ],
+    "photoUrl": "/src/assets/images/event_lari_pagi_1796264323485.jpg",
+    "photoUrls": [
+      "/src/assets/images/event_lari_pagi_1796264323485.jpg"
+    ],
+    "facilityHighlights": [
+      "Lintasan lari / jogging",
+      "Penerangan malam",
+      "Area parkir gratis"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-tengah",
+    "kecamatanName": "Amuntai Tengah",
+    "villageLabel": "Kel. Murung Sari"
+  },
+  {
+    "id": "hsu-gor-pangeran-suryanata",
+    "name": "GOR Pangeran Suryanata Amuntai",
+    "address": "Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4235,
+      "lng": 115.2564
+    },
+    "category": "olahraga",
+    "subCategory": "Lapangan & GOR",
+    "primaryTypeDisplayName": "Gelanggang Olahraga · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Gedung olahraga indoor untuk turnamen bulu tangkis, bola basket, bola voli, dan cabang olahraga bela diri di Kabupaten Hulu Sungai Utara.",
+    "openingHoursSummary": "Senin–Minggu, 07.00–22.00 WITA",
+    "weekdayDescriptions": [
+      "Senin–Minggu: 07.00–22.00 WITA"
+    ],
+    "photoUrl": "/src/assets/images/event_turnamen_gor_1796264324854.jpg",
+    "photoUrls": [
+      "/src/assets/images/event_turnamen_gor_1796264324854.jpg"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Tribun penonton",
+      "Toilet & ruang ganti",
+      "Penerangan malam"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-tengah",
+    "kecamatanName": "Amuntai Tengah",
+    "villageLabel": "Kel. Sungai Malang"
+  },
+  {
+    "id": "hsu-kolam-renang-sungai-malang",
+    "name": "Kolam Renang & Sarana Akuatik Amuntai",
+    "address": "Kel. Sungai Malang, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4248,
+      "lng": 115.2542
+    },
+    "category": "olahraga",
+    "subCategory": "Lintasan & Taman",
+    "primaryTypeDisplayName": "Kolam Renang Publik · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Fasilitas kolam renang untuk latihan atlet renang daerah, pelajar, dan rekreasi olahraga keluarga di Amuntai Tengah.",
+    "openingHoursSummary": "Selasa–Minggu, 07.30–17.00 WITA",
+    "weekdayDescriptions": [
+      "Selasa–Minggu: 07.30–17.00 WITA"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Toilet & ruang ganti",
+      "Air minum / kantin"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-tengah",
+    "kecamatanName": "Amuntai Tengah",
+    "villageLabel": "Kel. Sungai Malang"
+  },
+  {
+    "id": "hsu-pusat-kebugaran-antasari",
+    "name": "Pusat Kebugaran & Senam Bugar Amuntai",
+    "address": "Kel. Antasari, Kec. Amuntai Tengah, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4162,
+      "lng": 115.2512
+    },
+    "category": "olahraga",
+    "subCategory": "Pusat Kebugaran",
+    "primaryTypeDisplayName": "Pusat Kebugaran · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Fasilitas latihan kebugaran jasmani dan kelas senam aerobik warga di kawasan Antasari Amuntai Tengah.",
+    "openingHoursSummary": "Senin–Sabtu, 06.30–21.00 WITA",
+    "weekdayDescriptions": [
+      "Senin–Sabtu: 06.30–21.00 WITA"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Toilet & ruang ganti",
+      "Penerangan malam"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-tengah",
+    "kecamatanName": "Amuntai Tengah",
+    "villageLabel": "Kel. Antasari"
+  },
+  {
+    "id": "hsu-lapangan-amuntai-selatan",
+    "name": "Lapangan Sepak Bola & Olahraga Amuntai Selatan",
+    "address": "Desa Teluk Baru, Kec. Amuntai Selatan, Kab. Hulu Sungai Utara",
+    "location": {
+      "lat": -2.4631,
+      "lng": 115.2442
+    },
+    "category": "olahraga",
+    "subCategory": "Lapangan & GOR",
+    "primaryTypeDisplayName": "Lapangan Kecamatan · Terdaftar",
+    "businessStatus": "OPERATIONAL",
+    "editorialSummary": "Lapangan olahraga terbuka kecamatan untuk latihan sepak bola, bola voli, dan aktivitas kebugaran warga Amuntai Selatan.",
+    "openingHoursSummary": "Senin–Minggu, 06.00–18.00 WITA",
+    "weekdayDescriptions": [
+      "Senin–Minggu: 06.00–18.00 WITA"
+    ],
+    "facilityHighlights": [
+      "Area parkir gratis",
+      "Lintasan lari / jogging"
+    ],
+    "cachedAt": "2026-12-01T08:00:00.000Z",
+    "isAdminManaged": true,
+    "kecamatanId": "amuntai-selatan",
+    "kecamatanName": "Amuntai Selatan",
+    "villageLabel": "Desa Teluk Baru"
+  }
+]
