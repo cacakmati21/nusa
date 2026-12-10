@@ -282,7 +282,8 @@ const GoogleMapCameraAndPolylineSync: React.FC<{
 }> = ({center, zoom, routePath}) => {
   const map = useMap();
   const mapsLib = useMapsLibrary('maps');
-  const polylineRef = useRef<google.maps.Polyline | null>(null);
+  const coreLib = useMapsLibrary('core');
+  const polylineRef = useRef<{setMap: (target: null) => void} | null>(null);
 
   useEffect(() => {
     if (!map) return;
@@ -307,11 +308,13 @@ const GoogleMapCameraAndPolylineSync: React.FC<{
     });
     polylineRef.current = line;
 
-    const bounds = new google.maps.LatLngBounds();
-    for (const pt of routePath) {
-      bounds.extend({lat: pt.lat, lng: pt.lng});
+    if (coreLib) {
+      const bounds = new coreLib.LatLngBounds();
+      for (const pt of routePath) {
+        bounds.extend({lat: pt.lat, lng: pt.lng});
+      }
+      map.fitBounds(bounds, 48);
     }
-    map.fitBounds(bounds, 48);
 
     return () => {
       line.setMap(null);
@@ -319,7 +322,7 @@ const GoogleMapCameraAndPolylineSync: React.FC<{
         polylineRef.current = null;
       }
     };
-  }, [map, mapsLib, routePath]);
+  }, [map, mapsLib, coreLib, routePath]);
 
   return null;
 };
